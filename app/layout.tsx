@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: 'Share one link on Facebook, Instagram and TikTok. Renters see open dates, view cars in 360°, and book. No double bookings across Messenger and web.',
 };
 
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#101418' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#15171b' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap"
           rel="stylesheet"
         />
       </head>

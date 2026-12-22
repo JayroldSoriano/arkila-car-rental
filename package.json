@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/fetch-model.mjs",
+    "predev": "node scripts/fetch-model.mjs && node scripts/build-body-models.mjs && node scripts/fetch-fleet-models.mjs",
     "dev": "next dev",
-    "build": "node scripts/fetch-model.mjs && next build",
+    "build": "node scripts/fetch-model.mjs && node scripts/build-body-models.mjs && node scripts/fetch-fleet-models.mjs && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "mock:google": "node dev/mock-google.mjs",
