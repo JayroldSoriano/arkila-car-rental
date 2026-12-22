@@ -1,37 +1,25 @@
-import { notFound } from 'next/navigation';
-import type { Metadata } from 'next';
-import { readTenant } from '@/lib/store';
-import { busyRanges } from '@/lib/availability';
-import { toPublic } from '@/lib/tenant';
+import { redirect } from 'next/navigation';
 import { portalBase } from '@/lib/portal';
-import CarPage from '@/components/CarPage';
 
 export const dynamic = 'force-dynamic';
 
-async function load(slug: string, carId: string) {
-  const db = await readTenant(slug);
-  const car = db?.cars.find((c) => c.id === carId && c.active);
-  if (!db || !car) return null;
-  return { db, car };
-}
-
-export async function generateMetadata({ params }: { params: Promise<{ slug: string; carId: string }> }): Promise<Metadata> {
-  const p = await params;
-  const d = await load(p.slug, p.carId);
-  if (!d) return {};
-  return { title: `${d.car.name} — ${d.db.tenant.name}`, description: `₱${d.car.ratePerDay}/day · ${d.car.seats} seats · book online` };
-}
-
-export default async function Page({ params }: { params: Promise<{ slug: string; carId: string }> }) {
-  const p = await params;
-  const d = await load(p.slug, p.carId);
-  if (!d) notFound();
-  return (
-    <CarPage
-      tenant={toPublic(d.db.tenant)}
-      car={d.car}
-      busy={busyRanges(d.db.bookings, d.db.tenant.bufferHours).filter((b) => b.carId === d.car.id)}
-      base={await portalBase(p.slug)}
-    />
-  );
+/**
+ * The old car page address. Every car now has one page, the 3D showroom page at /fleet/<carId>;
+ * links already shared on Facebook and Messenger land there with their dates kept.
+ * (components/CarPage.tsx and Viewer360.tsx are no longer rendered.)
+ */
+export default async function Page({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string; carId: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const { slug, carId } = await params;
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(await searchParams)) {
+    if (typeof v === 'string') q.set(k, v);
+  }
+  const qs = q.toString();
+  redirect(`${await portalBase(slug)}/fleet/${encodeURIComponent(carId)}${qs ? `?${qs}` : ''}`);
 }

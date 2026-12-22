@@ -229,7 +229,7 @@ export default function Storefront({
           {list.map(({ car, free }, i) => (
             <Link
               key={car.id}
-              href={`${base}/cars/${car.id}?${query}`}
+              href={`${base}/fleet/${car.id}?${query}`}
               className={`sf-car ${free ? '' : 'taken'}`}
               style={{ '--car': car.color, '--i': i } as CSSProperties}
             >
