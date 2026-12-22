@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+*.tsbuildinfo
+
+# 3D sample model is downloaded and compressed at build time (scripts/fetch-model.mjs)
+public/models/
+
+# env files hold secrets: never commit them
+.env
+.env*.local
+.env.production
+.env*
+!.env.example
+
+# Vercel CLI link + pulled envs
+.vercel/
+
+# OS / editor
+.DS_Store
+*.log
+npm-debug.log*
+
+# Claude Code personal settings (team settings live in .claude/settings.json)
+.claude/settings.local.json

@@ -1,0 +1,29 @@
+{
+  "name": "garahe",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/fetch-model.mjs",
+    "dev": "next dev",
+    "build": "node scripts/fetch-model.mjs && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "mock:google": "node dev/mock-google.mjs",
+    "test:google": "bash dev/google-sync-e2e.sh"
+  },
+  "dependencies": {
+    "@google/model-viewer": "4.4.0",
+    "@vercel/blob": "2.9.0",
+    "next": "15.5.29",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "4.5.1",
+    "@types/node": "22.15.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "typescript": "5.9.3"
+  }
+}
