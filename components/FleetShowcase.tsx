@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
-import type { FleetCar, ModelCredit } from '@/lib/fleetModels';
-import FleetModel, { prefersReducedMotion } from './FleetModel';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type RefObject } from 'react';
+import type { FleetCar, ModelCredit, ResolvedModel } from '@/lib/fleetModels';
+import FleetModel, { loadModelViewer, prefersReducedMotion, tintOnLoad, type ModelEl } from './FleetModel';
 import { PoweredBy } from './Portal';
 import s from './fleet.module.css';
 
@@ -26,6 +26,207 @@ export interface FleetTenant {
 export const peso = (n: number) => `₱${n.toLocaleString('en-PH')}`;
 const pad = (n: number) => String(n).padStart(2, '0');
 
+const MAKES = ['toyota', 'honda', 'mitsubishi', 'nissan', 'suzuki', 'ford', 'hyundai', 'kia', 'isuzu', 'mazda', 'chevrolet', 'geely', 'mg', 'byd', 'chery', 'subaru', 'foton', 'gac', 'jetour', 'changan'];
+
+/** The word painted big behind the car: "Toyota Fortuner 2.8 Q" -> "Fortuner". */
+export function modelWord(name: string): string {
+  const w = name.trim().split(/\s+/);
+  return (w.length > 1 && MAKES.includes(w[0].toLowerCase()) ? w[1] : w[0]) || name;
+}
+
+/** The car's model name, set huge behind it on the showroom floor. */
+export function BigName({ name }: { name: string }) {
+  const word = modelWord(name);
+  return (
+    <span className={s.bigName} style={{ '--len': Math.max(4, word.length) } as CSSProperties} aria-hidden>
+      {word}
+    </span>
+  );
+}
+
+/* ---------- opening scene: the lead car turns as you scroll through three lines (restored from the first fleet page) ---------- */
+
+type Scene = { tick: () => void };
+const scenes = new Set<Scene>();
+let raf = 0;
+
+function loop() {
+  scenes.forEach((sc) => sc.tick());
+  raf = scenes.size ? requestAnimationFrame(loop) : 0;
+}
+function addScene(sc: Scene) {
+  scenes.add(sc);
+  if (!raf) raf = requestAnimationFrame(loop);
+  return () => {
+    scenes.delete(sc);
+  };
+}
+
+/** 0 when the section's top reaches the top of the screen, 1 when its bottom reaches the bottom. */
+function progressOf(el: HTMLElement): number | null {
+  const r = el.getBoundingClientRect();
+  if (r.bottom < -50 || r.top > window.innerHeight + 50) return null;
+  const span = r.height - window.innerHeight;
+  if (span <= 0) return 0.5;
+  return Math.min(1, Math.max(0, -r.top / span));
+}
+
+type Orbit = { from: number; to: number; phi: number; radius: string };
+
+function ModelStage({
+  model,
+  color,
+  alt,
+  sectionRef,
+  orbit,
+  eager,
+  onProgress,
+}: {
+  model: ResolvedModel;
+  color?: string;
+  alt: string;
+  sectionRef: RefObject<HTMLElement | null>;
+  orbit: Orbit;
+  eager?: boolean;
+  onProgress?: (p: number) => void;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = host.current;
+    const section = sectionRef.current;
+    if (!el || !section) return;
+    const reduced = prefersReducedMotion();
+    const mv = document.createElement('model-viewer') as ModelEl;
+    const set = (k: string, v: string) => mv.setAttribute(k, v);
+    set('alt', alt);
+    set('camera-orbit', `${orbit.from}deg ${orbit.phi}deg ${orbit.radius}`);
+    set('field-of-view', '26deg');
+    set('disable-zoom', '');
+    set('disable-pan', '');
+    set('disable-tap', '');
+    set('interaction-prompt', 'none');
+    set('shadow-intensity', '1.1');
+    set('shadow-softness', '0.9');
+    set('exposure', '1.05');
+    set('environment-image', 'neutral');
+    set('interpolation-decay', '60');
+    set('loading', eager ? 'eager' : 'lazy');
+    mv.className = s.mv;
+    el.appendChild(mv);
+    let alive = true;
+    tintOnLoad(mv, model, color);
+    loadModelViewer().then(() => {
+      if (alive) mv.src = model.src;
+    });
+
+    let current = orbit.from;
+    let lastP = -1;
+    const remove = addScene({
+      tick() {
+        const p = progressOf(section);
+        if (p === null) return;
+        if (p !== lastP) {
+          lastP = p;
+          onProgress?.(p);
+        }
+        const target = orbit.from + (orbit.to - orbit.from) * p;
+        current = reduced ? target : current + (target - current) * 0.07;
+        if (Math.abs(target - current) < 0.01) current = target;
+        mv.cameraOrbit = `${current.toFixed(2)}deg ${orbit.phi}deg ${orbit.radius}`;
+      },
+    });
+    return () => {
+      alive = false;
+      remove();
+      mv.remove();
+    };
+    // The stage is built once; props don't change after the first render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return <div ref={host} className={s.stage} />;
+}
+
+function Hero({ tenant, cars, base }: { tenant: FleetTenant; cars: FleetCar[]; base: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const lead = cars.find((c) => c.model);
+  const minRate = cars.length ? Math.min(...cars.map((c) => c.ratePerDay)) : 0;
+
+  const onProgress = (p: number) => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.setProperty('--p', p.toFixed(4));
+    const step = p < 0.34 ? '0' : p < 0.67 ? '1' : '2';
+    if (el.dataset.step !== step) el.dataset.step = step;
+  };
+
+  // Without a 3D model nothing drives the scene, so keep the text steps moving on scroll anyway.
+  useEffect(() => {
+    if (lead?.model) return;
+    const el = ref.current;
+    if (!el) return;
+    return addScene({
+      tick() {
+        const p = progressOf(el);
+        if (p !== null) onProgress(p);
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <section ref={ref} className={s.hero} data-step="0" style={{ '--car': lead?.color ?? '#888' } as CSSProperties}>
+      <div className={s.sticky}>
+        <div className={s.heroGlow} aria-hidden />
+        {lead?.model && (
+          <ModelStage
+            model={lead.model}
+            color={lead.color}
+            alt={`${lead.name} in 3D`}
+            sectionRef={ref}
+            orbit={{ from: -35, to: 325, phi: 76, radius: '105%' }}
+            eager
+            onProgress={onProgress}
+          />
+        )}
+        <div className={s.heroText}>
+          <div className={`${s.layer} ${s.layer0}`}>
+            {tenant.city && <p className={s.eyebrow}>{tenant.city}</p>}
+            <h1 className={s.heroH1}>{tenant.name}</h1>
+            {tenant.tagline && <p className={s.lede}>{tenant.tagline}</p>}
+          </div>
+          <div className={`${s.layer} ${s.layer1}`}>
+            <p className={s.eyebrow}>The fleet</p>
+            <h2 className={s.heroH1}>
+              {cars.length} {cars.length === 1 ? 'car' : 'cars'} ready to book
+            </h2>
+            {minRate > 0 && <p className={s.lede}>From {peso(minRate)} a day</p>}
+          </div>
+          <div className={`${s.layer} ${s.layer2}`}>
+            <p className={s.eyebrow}>Book in a minute</p>
+            <h2 className={s.heroH1}>Pick a car. See open dates. Send your request.</h2>
+            <div className={`${s.ctaRow} ${s.heroCta}`}>
+              <a className={s.btn} href="#fleet">
+                See the fleet
+              </a>
+              <a className={s.btnGhost} href={base || '/'}>
+                Go to booking page
+              </a>
+            </div>
+          </div>
+        </div>
+        <div className={s.progress} aria-hidden>
+          <span />
+        </div>
+        <p className={s.scrollHint} aria-hidden>
+          Scroll
+        </p>
+      </div>
+    </section>
+  );
+}
+
 /* ---------- availability for the coming week (busy times only, no names) ---------- */
 
 function weekStatus(carId: string, busy: FleetBusy[]): 'open' | 'some' {
@@ -42,15 +243,40 @@ function StatusPill({ status }: { status: 'open' | 'some' }) {
   );
 }
 
-/* ---------- carousel: arrows, swipe, trackpad and keyboard all move one car at a time ---------- */
+/** Seats, gearbox, fuel and year as a row of labelled readouts. */
+export function SpecPlate({ car }: { car: FleetCar }) {
+  const specs: [string, string][] = [
+    ['Seats', car.seats ? String(car.seats) : ''],
+    ['Gearbox', car.transmission],
+    ['Fuel', car.fuel],
+    ['Year', car.year ? String(car.year) : ''],
+  ];
+  return (
+    <dl className={s.specs}>
+      {specs
+        .filter(([, v]) => v)
+        .map(([k, v]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{v}</dd>
+          </div>
+        ))}
+    </dl>
+  );
+}
+
+/* ---------- showroom: one car at a time; arrows, swipe, trackpad and keyboard move one car ---------- */
 
 type Drag = { id: number; x: number; y: number; w: number; axis: 'x' | 'y' | null; t: number };
 
-function Carousel({ cars, busy, base }: { cars: FleetCar[]; busy: FleetBusy[]; base: string }) {
+function Showroom({ cars, busy, base }: { cars: FleetCar[]; busy: FleetBusy[]; base: string }) {
   const [index, setIndex] = useState(0);
   const [dx, setDx] = useState(0);
   const [animate, setAnimate] = useState(false);
   const [ready, setReady] = useState(false);
+  // 3D models load only once the showroom is on screen or about to be.
+  const [armed, setArmed] = useState(false);
+  const section = useRef<HTMLElement>(null);
   const drag = useRef<Drag | null>(null);
   const swiped = useRef(false);
   const wheel = useRef({ acc: 0, until: 0 });
@@ -68,6 +294,22 @@ function Carousel({ cars, busy, base }: { cars: FleetCar[]; busy: FleetBusy[]; b
     const t = requestAnimationFrame(() => setAnimate(!prefersReducedMotion()));
     return () => cancelAnimationFrame(t);
   }, [cars]);
+
+  useEffect(() => {
+    const el = section.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          setArmed(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '100% 0px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // Keep the URL on the current car so Back from its page lands here again.
   useEffect(() => {
@@ -142,8 +384,19 @@ function Carousel({ cars, busy, base }: { cars: FleetCar[]; busy: FleetBusy[]; b
   };
 
   const dragging = dx !== 0;
+  const current = cars[index];
   return (
-    <section className={s.carousel} aria-roledescription="carousel" aria-label="Our cars">
+    <section ref={section} id="fleet" className={s.showroom} aria-roledescription="carousel" aria-label="Our cars">
+      <header className={s.showHead}>
+        <div>
+          <p className={s.eyebrow}>The showroom</p>
+          <h2 className={s.showTitle}>Pick your car</h2>
+        </div>
+        <p className={s.counter} aria-live="polite">
+          <b>{pad(index + 1)}</b>
+          <span> / {pad(cars.length)}</span>
+        </p>
+      </header>
       <div
         className={s.viewport}
         onPointerDown={onPointerDown}
@@ -168,51 +421,57 @@ function Carousel({ cars, busy, base }: { cars: FleetCar[]; busy: FleetBusy[]; b
           }}
         >
           {cars.map((car, i) => {
-            const near = Math.abs(i - index) <= 1;
+            const near = armed && Math.abs(i - index) <= 1;
+            const on = i === index;
             const href = `${base}/fleet/${car.id}`;
             return (
               <article
                 key={car.id}
-                className={`${s.slide} ${i === index ? s.slideOn : ''}`}
+                className={`${s.slide} ${on ? s.slideOn : ''}`}
                 style={{ '--car': car.color } as CSSProperties}
                 aria-roledescription="slide"
                 aria-label={`${i + 1} of ${cars.length}: ${car.name}`}
-                aria-hidden={i !== index}
+                aria-hidden={!on}
               >
-                <a href={href} className={s.slideStage} tabIndex={i === index ? 0 : -1} aria-label={`See ${car.name} and book`} draggable={false}>
-                  <span className={s.glow} aria-hidden />
+                <a href={href} className={s.slideStage} tabIndex={on ? 0 : -1} aria-label={`See ${car.name} and book`} draggable={false}>
+                  <span className={s.floor} aria-hidden />
+                  <BigName name={car.name} />
                   {car.model && near ? (
-                    <FleetModel model={car.model} color={car.color} alt={`${car.name} in 3D`} eager={i === index} />
+                    <FleetModel model={car.model} color={car.color} alt={`${car.name} in 3D`} eager />
                   ) : !car.model ? (
                     <span className={s.noModel} aria-hidden>
-                      {car.name.split(' ')[0]}
+                      {modelWord(car.name)}
                     </span>
                   ) : null}
                   {car.model?.standIn && <span className={s.standIn}>3D model shows the body type, not the exact car</span>}
                 </a>
                 <div className={s.slideInfo}>
-                  <div>
-                    <p className={s.count}>
-                      {pad(i + 1)} / {pad(cars.length)}
+                  <div className={s.slideText}>
+                    <p className={s.kicker}>
+                      {car.type}
+                      {car.colorName && (
+                        <>
+                          <i className={s.dot} style={{ background: car.color }} />
+                          {car.colorName}
+                        </>
+                      )}
                     </p>
-                    <h2 className={s.h2}>
-                      <a href={href} tabIndex={i === index ? 0 : -1} draggable={false}>
+                    <h3 className={s.carName}>
+                      <a href={href} tabIndex={on ? 0 : -1} draggable={false}>
                         {car.name}
                       </a>
-                    </h2>
-                    <p className={s.meta}>
-                      {car.type} · {car.year} · {car.seats} seats · {car.transmission} · {car.fuel}
-                    </p>
-                    <StatusPill status={weekStatus(car.id, busy)} />
+                    </h3>
+                    <SpecPlate car={car} />
                   </div>
                   <div className={s.slideBuy}>
+                    <StatusPill status={weekStatus(car.id, busy)} />
                     <p className={s.rate}>
                       {peso(car.ratePerDay)}
-                      <span> / day</span>
+                      <span> a day</span>
                     </p>
-                    {car.driverRatePerDay != null && <p className={s.small}>With driver +{peso(car.driverRatePerDay)} a day</p>}
-                    <a className={s.btn} href={href} tabIndex={i === index ? 0 : -1} draggable={false}>
-                      Check dates and book →
+                    {car.driverRatePerDay != null && <p className={s.tiny}>With driver +{peso(car.driverRatePerDay)} a day</p>}
+                    <a className={s.btn} href={href} tabIndex={on ? 0 : -1} draggable={false}>
+                      Check dates and book
                     </a>
                   </div>
                 </div>
@@ -221,23 +480,29 @@ function Carousel({ cars, busy, base }: { cars: FleetCar[]; busy: FleetBusy[]; b
           })}
         </div>
         <button className={`${s.arrow} ${s.arrowPrev}`} onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous car">
-          ‹
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
         </button>
         <button className={`${s.arrow} ${s.arrowNext}`} onClick={() => go(index + 1)} disabled={index === last} aria-label="Next car">
-          ›
+          <svg viewBox="0 0 24 24" aria-hidden>
+            <path d="M9 5l7 7-7 7" />
+          </svg>
         </button>
       </div>
-      <div className={s.strip} ref={strip} role="tablist" aria-label="Choose a car">
+      <div className={s.lane} aria-hidden>
+        <span style={{ width: `${((index + 1) / cars.length) * 100}%` }} />
+      </div>
+      <div className={s.strip} ref={strip} role="tablist" aria-label={`Choose a car${current ? `, now showing ${current.name}` : ''}`}>
         {cars.map((c, i) => (
           <button
             key={c.id}
             role="tab"
             aria-selected={i === index}
             className={`${s.thumb} ${i === index ? s.thumbOn : ''}`}
-            style={{ '--car': c.color } as CSSProperties}
             onClick={() => go(i)}
           >
-            <span className={s.cardDot} />
+            <span className={s.thumbType}>{c.type}</span>
             <span className={s.thumbName}>{c.name}</span>
             <span className={s.thumbRate}>{peso(c.ratePerDay)}</span>
           </button>
@@ -251,7 +516,7 @@ function Carousel({ cars, busy, base }: { cars: FleetCar[]; busy: FleetBusy[]; b
 
 function Steps({ tenant }: { tenant: FleetTenant }) {
   const steps = [
-    ['Pick a car', 'Swipe through the fleet, turn each car around in 3D.'],
+    ['Pick a car', 'Swipe through the showroom and turn each car around in 3D.'],
     ['Choose your dates', 'The price updates as you pick, and taken dates are greyed out.'],
     [
       'Send your request',
@@ -263,15 +528,15 @@ function Steps({ tenant }: { tenant: FleetTenant }) {
   return (
     <section className={s.block}>
       <p className={s.eyebrow}>How booking works</p>
-      <div className={s.steps}>
+      <ol className={s.steps}>
         {steps.map(([t, d], i) => (
-          <div key={t} className={s.step}>
+          <li key={t} className={s.step}>
             <span className={s.stepNo}>{pad(i + 1)}</span>
             <h3 className={s.h3}>{t}</h3>
             <p className={s.small}>{d}</p>
-          </div>
+          </li>
         ))}
-      </div>
+      </ol>
     </section>
   );
 }
@@ -304,7 +569,7 @@ export function Credits({ credits }: { credits: ModelCredit[] }) {
     <footer className={s.credits}>
       {credits.length > 0 && (
         <>
-          <p className={s.small}>3D models</p>
+          <p className={s.creditsHead}>3D models</p>
           <ul>
             {credits.map((c) => (
               <li key={c.source} className={s.tiny}>
@@ -353,30 +618,20 @@ export default function FleetShowcase({
     const cr = c.model?.credit;
     if (cr?.source && !credits.some((x) => x.source === cr.source)) credits.push(cr);
   }
-  const minRate = cars.length ? Math.min(...cars.map((c) => c.ratePerDay)) : 0;
 
   return (
     <div className={s.root}>
-      <nav className={s.nav}>
+      <nav className={s.navFloat}>
         <a href={base || '/'} className={s.navName}>
           {tenant.name}
         </a>
         <a href={base || '/'} className={s.navBtn}>
-          All rentals
+          Book now
         </a>
       </nav>
-      <header className={s.head}>
-        <div>
-          {tenant.city && <p className={s.eyebrow}>{tenant.city}</p>}
-          <h1 className={s.h1}>{tenant.name}</h1>
-        </div>
-        <p className={s.small}>
-          {cars.length} {cars.length === 1 ? 'car' : 'cars'}
-          {minRate > 0 && <> · from {peso(minRate)} a day</>} · swipe or use the arrows, tap a car to book
-        </p>
-      </header>
+      <Hero tenant={tenant} cars={ordered} base={base} />
       {ordered.length > 0 ? (
-        <Carousel cars={ordered} busy={busy} base={base} />
+        <Showroom cars={ordered} busy={busy} base={base} />
       ) : (
         <p className={`${s.block} ${s.small}`}>No cars are listed yet.</p>
       )}
