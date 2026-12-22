@@ -8,6 +8,8 @@
  * as immutable.
  */
 
+import type { Car } from './types';
+
 export interface ModelCredit {
   title: string;
   author: string;
@@ -178,4 +180,39 @@ export function resolveModel(
   // An owner's own upload: no third-party credit to show.
   if (!isSample) return { src: model3dUrl, credit: NO_CREDIT, standIn: false, tint: false };
   return { src: `/models/body/v1/${bodyTypeFor(carName, carType)}.glb`, credit: NO_CREDIT, standIn: true, tint: true };
+}
+
+/** A car as the fleet pages show it: only public fields, plus the 3D model picked for it. */
+export interface FleetCar {
+  id: string;
+  name: string;
+  year: number;
+  type: string;
+  transmission: string;
+  fuel: string;
+  seats: number;
+  color: string;
+  colorName: string;
+  ratePerDay: number;
+  driverRatePerDay: number | null;
+  features: string[];
+  model: ResolvedModel | null;
+}
+
+export function toFleetCar(c: Car): FleetCar {
+  return {
+    id: c.id,
+    name: c.name,
+    year: c.year ?? 0,
+    type: c.type ?? '',
+    transmission: c.transmission ?? '',
+    fuel: c.fuel ?? '',
+    seats: c.seats ?? 0,
+    color: c.color ?? '#8a8f98',
+    colorName: c.colorName ?? '',
+    ratePerDay: c.ratePerDay,
+    driverRatePerDay: c.driverRatePerDay ?? null,
+    features: c.features ?? [],
+    model: resolveModel(c.name, c.type ?? '', c.model3dUrl, c.model3dIsSample),
+  };
 }

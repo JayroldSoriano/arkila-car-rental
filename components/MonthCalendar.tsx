@@ -32,9 +32,9 @@ export default function MonthCalendar({
   return (
     <div>
       <div className="row between">
-        <button className="btn sm ghost" disabled={!canBack} onClick={() => shift(-1)} aria-label="Previous month">‹</button>
+        <button type="button" className="btn sm ghost" disabled={!canBack} onClick={() => shift(-1)} aria-label="Previous month">‹</button>
         <div className="bold">{MONTHS[m - 1]} {y}</div>
-        <button className="btn sm ghost" onClick={() => shift(1)} aria-label="Next month">›</button>
+        <button type="button" className="btn sm ghost" onClick={() => shift(1)} aria-label="Next month">›</button>
       </div>
       <div className="cal mt8">
         {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d, i) => <div key={i} className="wd">{d}</div>)}
@@ -47,7 +47,7 @@ export default function MonthCalendar({
           const inr = date > from && date < to;
           const cls = `d ${st} ${sel ? 'sel' : inr ? 'inrange' : ''}`;
           return (
-            <button key={date} className={cls} disabled={past || st === 'busy'} onClick={() => onPick(date)} title={st === 'partial' ? 'Partly booked — check times' : undefined}>
+            <button type="button" key={date} className={cls} disabled={past || st === 'busy'} onClick={() => onPick(date)} title={st === 'partial' ? 'Partly booked — check times' : undefined}>
               {i + 1}
             </button>
           );

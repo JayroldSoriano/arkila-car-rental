@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { addDays, manilaToday, toIso } from '@/lib/time';
 
 export interface DateSel {
@@ -24,12 +24,21 @@ export function useDates() {
     const v = (k: keyof DateSel) => q.get(k) || d[k];
     setSel({ from: v('from'), ft: v('ft'), to: v('to'), tt: v('tt') });
   }, []);
+  // The URL is written after the render, not inside the state updater: Next's router listens to
+  // history changes and must not be updated while React is rendering.
+  const pending = useRef<DateSel | null>(null);
+  useEffect(() => {
+    const next = pending.current;
+    if (!next) return;
+    pending.current = null;
+    const q = new URLSearchParams(next as unknown as Record<string, string>);
+    window.history.replaceState(null, '', `${window.location.pathname}?${q}`);
+  }, [sel]);
   const update = (patch: Partial<DateSel>) => {
     setSel((prev) => {
       const next = { ...prev, ...patch };
       if (next.to < next.from) next.to = next.from;
-      const q = new URLSearchParams(next as unknown as Record<string, string>);
-      window.history.replaceState(null, '', `${window.location.pathname}?${q}`);
+      pending.current = next;
       return next;
     });
   };

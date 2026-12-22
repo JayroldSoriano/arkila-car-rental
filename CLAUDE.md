@@ -20,7 +20,7 @@ npm run mock:google  # local Google OAuth + Calendar stand-in on :4500
 npm run test:google  # end-to-end Google sync test; see the header of dev/google-sync-e2e.sh for setup
 ```
 
-Demo portals (seeded automatically on first read): `/sakay-rentals` (6 cars, Parañaque) and
+Demo portals (seeded automatically on first read): `/sakay-rentals` (14 cars, Parañaque; one per real 3D model file) and
 `/bayani-rentals` (5 cars, Cebu). Admin at `/<slug>/admin`, demo PIN **1234**. "Reset demo" in the admin
 re-seeds with dates relative to today.
 
