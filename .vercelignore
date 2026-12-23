@@ -1,0 +1,9 @@
+# Upload only the app source; Vercel installs, downloads the 3D models and builds itself.
+node_modules
+.next
+.vercel
+.claude
+.env*
+!.env.example
+public/models
+*.log
