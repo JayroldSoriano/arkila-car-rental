@@ -40,7 +40,7 @@ With no env vars set, data lives in `/tmp/arkila-tenants/<slug>.json`. Delete th
 app/
   page.tsx, signup/, dashboard/          Garahe's own pages (landing, create portal, owner finder)
   [slug]/page.tsx                        tenant storefront (renter view)
-  [slug]/cars/[carId]/page.tsx           car page: dates, price, 360° viewer, booking form
+  [slug]/cars/[carId]/page.tsx           old car address: redirects to /fleet/<carId>, dates kept
   [slug]/admin/page.tsx                  owner dashboard (components/Dashboard.tsx)
   api/tenants                            check slug / create a tenant
   api/t/[slug]/public                    public fleet + busy ranges (no names/phones)
