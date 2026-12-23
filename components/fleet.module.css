@@ -745,3 +745,52 @@
     transition: none;
   }
 }
+
+/* ---------- renter account ---------- */
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vh, 48px) clamp(16px, 5vw, 32px) 64px;
+}
+.account .panel {
+  margin-top: 14px;
+}
+.account .btnGhost {
+  align-self: flex-start;
+}
+.myBookings {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.myBookings li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.myBookings li > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.myBookingSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  font-size: 13px;
+}
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

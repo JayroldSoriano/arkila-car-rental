@@ -10,8 +10,7 @@ import Viewer360 from './Viewer360';
 import MonthCalendar from './MonthCalendar';
 import Portal, { PoweredBy } from './Portal';
 import { TIMES, useDates } from './useDates';
-
-interface Done { ref: string; total: number; start: string; end: string }
+import Checkout, { type Booked } from './Checkout';
 
 export default function CarPage({ tenant, car, busy: initialBusy, base }: { tenant: PublicTenant; car: Car; busy: BusyRange[]; base: string }) {
   const company = tenant;
@@ -19,12 +18,7 @@ export default function CarPage({ tenant, car, busy: initialBusy, base }: { tena
   const [busy, setBusy] = useState(initialBusy);
   const [picking, setPicking] = useState<'from' | 'to'>('from');
   const [withDriver, setWithDriver] = useState(false);
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [notes, setNotes] = useState('');
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState('');
-  const [done, setDone] = useState<Done | null>(null);
+  const [done, setDone] = useState<Booked | null>(null);
 
   const days = valid ? rentalDays(start, end) : 0;
   const perDay = car.ratePerDay + (withDriver && car.driverRatePerDay ? car.driverRatePerDay : 0);
@@ -43,29 +37,6 @@ export default function CarPage({ tenant, car, busy: initialBusy, base }: { tena
     } else {
       update({ to: date });
       setPicking('from');
-    }
-  };
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setSending(true);
-    try {
-      const r = await fetch(`/api/t/${tenant.slug}/bookings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ carId: car.id, start, end, customerName: name, customerPhone: phone, withDriver, notes }),
-      });
-      const j = await r.json();
-      if (!r.ok) {
-        setError(j.error || 'Could not book');
-        if (r.status === 409) refresh();
-      } else {
-        setDone(j);
-        refresh();
-      }
-    } finally {
-      setSending(false);
     }
   };
 
@@ -128,10 +99,10 @@ export default function CarPage({ tenant, car, busy: initialBusy, base }: { tena
                 </div>
                 <p className="small mt16">{company.name} will confirm and send deposit details. These dates are held for you and can't be booked by anyone else meanwhile.</p>
                 {mLink && <a className="btn messenger block mt16" href={mLink} target="_blank" rel="noreferrer">Send ref on {chatLabel}</a>}
-                <button className="btn block mt8" onClick={() => { setDone(null); setName(''); setPhone(''); setNotes(''); }}>Book another date</button>
+                <button className="btn block mt8" onClick={() => setDone(null)}>Book another date</button>
               </div>
             ) : (
-              <form className="card pad" onSubmit={submit}>
+              <div className="card pad">
                 <div className="bold" style={{ fontSize: 18 }}>Book this car</div>
                 <div className="grid2 mt16">
                   <div className="field">
@@ -155,9 +126,6 @@ export default function CarPage({ tenant, car, busy: initialBusy, base }: { tena
                 {car.driverRatePerDay && (
                   <label className="check mt16"><input type="checkbox" checked={withDriver} onChange={(e) => setWithDriver(e.target.checked)} /> Add a driver (+{peso(car.driverRatePerDay)}/day)</label>
                 )}
-                <div className="field mt16"><label>Full name</label><input className="input" required value={name} onChange={(e) => setName(e.target.value)} placeholder="Juan Dela Cruz" autoComplete="name" /></div>
-                <div className="field mt12"><label>Mobile number</label><input className="input" required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0917 123 4567" inputMode="tel" autoComplete="tel" /></div>
-                <div className="field mt12"><label>Notes (optional)</label><textarea className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Pickup location, destination, child seat…" /></div>
                 {valid && (
                   <div className="totalbox mt16">
                     <div className="line"><span>{peso(perDay)} × {days} day{days > 1 ? 's' : ''}</span><span>{peso(days * perDay)}</span></div>
@@ -165,10 +133,21 @@ export default function CarPage({ tenant, car, busy: initialBusy, base }: { tena
                     <div className="line sum"><span>Total</span><span>{peso(days * perDay)}</span></div>
                   </div>
                 )}
-                {error && <div className="alert bad mt12">{error}</div>}
-                <button className="btn primary block mt16" disabled={!valid || clash || sending}>{sending ? 'Checking the calendar…' : 'Request booking'}</button>
+                <div className="mt16">
+                  <Checkout
+                    tenant={tenant}
+                    car={car}
+                    start={start}
+                    end={end}
+                    withDriver={withDriver}
+                    total={days * perDay}
+                    datesOk={valid && !clash}
+                    onBooked={(b) => { setDone(b); refresh(); }}
+                    onConflict={refresh}
+                  />
+                </div>
                 {mLink && <a className="btn block mt8" href={mLink} target="_blank" rel="noreferrer">Ask on {chatLabel} instead</a>}
-              </form>
+              </div>
             )}
           </div>
         </div>

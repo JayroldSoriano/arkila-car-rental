@@ -4,6 +4,7 @@ import { requireOwner, sessionCookieOptions, sessionToken } from '@/lib/auth';
 import { hashPin } from '@/lib/pin';
 import { AppError, mutateTenant } from '@/lib/store';
 import { toPublic } from '@/lib/tenant';
+import { cleanContract, cleanRequirements } from '@/lib/ownerRules';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +24,8 @@ export async function PATCH(req: Request, ctx: SlugCtx) {
       if (b.brandColor !== undefined && /^#[0-9a-f]{6}$/i.test(String(b.brandColor))) t.brandColor = String(b.brandColor);
       if (b.bufferHours !== undefined) t.bufferHours = Math.max(0, Math.min(24, Number(b.bufferHours) || 0));
       if (b.depositPct !== undefined) t.depositPct = Math.max(0, Math.min(100, Number(b.depositPct) || 0));
+      if (b.requirements !== undefined) t.requirements = cleanRequirements(b.requirements);
+      if (b.contract !== undefined) t.contract = cleanContract(b.contract, t.contract);
       if (b.newPin !== undefined && String(b.newPin) !== '') {
         if (t.isDemo) throw new AppError(400, "Demo portals keep PIN 1234 so others can try them");
         if (!/^\d{4,8}$/.test(String(b.newPin))) throw new AppError(400, 'PIN must be 4 to 8 digits');

@@ -526,3 +526,16 @@ a.carcard:hover, button.carcard:hover { border-color: var(--ink); transform: tra
   .brandname { font-size: 15.5px; }
   .stat .v { font-size: 24px; }
 }
+
+/* ---------- signed agreement (printable) ---------- */
+.contract-doc { max-width: 760px; margin: 0 auto; padding: 32px 20px 64px; background: #fff; color: #15171b; }
+.contract-doc h1 { font-size: 28px; margin: 18px 0 6px; }
+.contract-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.contract-text { margin-top: 20px; white-space: pre-wrap; font-size: 14.5px; line-height: 1.6; }
+.contract-sign { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; margin-top: 28px; padding-top: 20px; border-top: 1px solid #d9dcd6; }
+.contract-sign img { width: 280px; max-width: 100%; height: auto; border-bottom: 1px solid #15171b; }
+.contract-audit { margin-top: 24px; overflow-wrap: anywhere; }
+@media print { .no-print { display: none !important; } .contract-doc { padding: 0; } }
+
+/* ---------- owner: requirement editor ---------- */
+.req-edit { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }

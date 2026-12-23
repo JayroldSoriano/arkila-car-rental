@@ -20,6 +20,32 @@ export interface Tenant {
   pinHash: string;
   createdAt: string;
   google?: GoogleLink | null;
+  /** What renters must submit before booking online (owner-defined). Empty or missing = none. */
+  requirements?: Requirement[];
+  /** Rental agreement renters sign online before a booking request. Missing or disabled = no contract step. */
+  contract?: ContractTemplate | null;
+}
+
+export type RequirementKind = 'file' | 'text' | 'date';
+
+/** One item an owner asks renters for, e.g. "Driver's license (front)" as a file upload. */
+export interface Requirement {
+  id: string;
+  title: string;
+  kind: RequirementKind;
+  help: string;
+  required: boolean;
+  /** Only asked for self-drive rentals (not when the renter books with a driver). */
+  selfDriveOnly: boolean;
+}
+
+export interface ContractTemplate {
+  enabled: boolean;
+  title: string;
+  /** Plain text with {{placeholders}}; see lib/requirements.ts CONTRACT_FIELDS. */
+  body: string;
+  version: number;
+  updatedAt: string;
 }
 
 /** A tenant's connection to the owner's Google Calendar. Secrets never leave the server. */
@@ -100,7 +126,51 @@ export interface Booking {
   /** Google Calendar link. owned = the event was created by the owner in Google, not by Garahe. */
   gcal?: { eventId: string; owned: boolean; syncedAt: string } | null;
   gcalDirty?: boolean; // changed in Garahe, not yet pushed to Google
+  /** Renter account that made a web booking. */
+  renterId?: string | null;
+  /** The rental agreement signed for this booking; the full signed copy is a private file. */
+  contract?: SignedContractRef | null;
 }
+
+export interface SignedContractRef {
+  key: string; // private file with the signed copy (text, signature image, audit details)
+  title: string;
+  version: number;
+  signerName: string;
+  signedAt: string;
+  sha256: string; // of the agreement text as signed
+}
+
+/** A file a renter uploaded. Stored privately; only the renter and the owner can open it. */
+export interface RenterFile {
+  key: string;
+  name: string;
+  type: string;
+  size: number;
+}
+
+export interface RenterDoc {
+  value?: string; // text and date requirements
+  file?: RenterFile; // file requirements
+  updatedAt: string;
+}
+
+/** A renter's account with one business. Saved documents are reused on their next booking. */
+export interface Renter {
+  id: string;
+  name: string;
+  phone: string; // normalized, e.g. 09171234567
+  pwSalt: string;
+  pwHash: string;
+  createdAt: string;
+  consentAt: string; // agreed to the business storing their documents (Data Privacy Act)
+  docs: Record<string, RenterDoc>; // by requirement id
+  failedLogins?: number;
+  lockedUntil?: string | null;
+}
+
+/** What the owner and the renter themselves may see about an account (no password data). */
+export type PublicRenter = Omit<Renter, 'pwSalt' | 'pwHash' | 'failedLogins' | 'lockedUntil'>;
 
 /** Everything one tenant owns lives in one document, so tenants can never see each other's data. */
 export interface TenantDb {
@@ -109,6 +179,7 @@ export interface TenantDb {
   cars: Car[];
   bookings: Booking[];
   syncIssues?: SyncIssue[]; // Google events the app could not turn into bookings
+  renters?: Renter[]; // renter accounts with this business only
 }
 
 /** What the public is allowed to see about a booking: no names or phones. */

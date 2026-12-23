@@ -2,16 +2,17 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Booking, BookingSource, Car, GoogleStatus, PublicTenant, SyncIssue } from '@/lib/types';
+import type { Booking, BookingSource, Car, GoogleStatus, PublicRenter, PublicTenant, SyncIssue } from '@/lib/types';
 import { isActive, rangesOverlap } from '@/lib/availability';
 import { DAY, addDays, dateOf, dayStartMs, fmtDate, fmtRange, fmtTime, manilaToday, peso, timeOf, toIso, weekdayShort } from '@/lib/time';
 import TopBar from '@/components/TopBar';
 import CarArt from '@/components/CarArt';
 import { TIMES } from '@/components/useDates';
 import Portal from '@/components/Portal';
+import { BookingRenter, RequirementsTab } from '@/components/OwnerRequirements';
 
-interface State { tenant: PublicTenant; cars: Car[]; bookings: Booking[]; google: GoogleStatus; syncIssues: SyncIssue[] }
-type Tab = 'calendar' | 'requests' | 'fleet' | 'share' | 'business';
+interface State { tenant: PublicTenant; cars: Car[]; bookings: Booking[]; google: GoogleStatus; syncIssues: SyncIssue[]; renters: PublicRenter[] }
+type Tab = 'calendar' | 'requests' | 'fleet' | 'requirements' | 'share' | 'business';
 interface Ctx { slug: string; base: string; isDemo: boolean; P: string }
 
 export const SRC: Record<BookingSource, { label: string; color: string }> = {
@@ -106,6 +107,7 @@ export default function Dashboard({ slug, base, tenantName, brandColor, isDemo }
           <button className={tab === 'calendar' ? 'on' : ''} onClick={() => setTab('calendar')}>Calendar</button>
           <button className={tab === 'requests' ? 'on' : ''} onClick={() => setTab('requests')}>Bookings {pending.length > 0 && <span className="count">{pending.length}</span>}</button>
           <button className={tab === 'fleet' ? 'on' : ''} onClick={() => setTab('fleet')}>Fleet</button>
+          <button className={tab === 'requirements' ? 'on' : ''} onClick={() => setTab('requirements')}>Requirements</button>
           <button className={tab === 'share' ? 'on' : ''} onClick={() => setTab('share')}>Share & sync {(state.syncIssues.length > 0 || state.google.lastError) && <span className="count">!</span>}</button>
           <button className={tab === 'business' ? 'on' : ''} onClick={() => setTab('business')}>Business</button>
         </div>
@@ -113,6 +115,7 @@ export default function Dashboard({ slug, base, tenantName, brandColor, isDemo }
           {tab === 'calendar' && <Timeline state={state} onCell={(carId, date) => setBlockDraft({ carId, from: date, to: addDays(date, 1) })} onBooking={setOpenBooking} />}
           {tab === 'requests' && <Bookings state={state} onOpen={setOpenBooking} onStatus={setStatus} />}
           {tab === 'fleet' && <Fleet state={state} onEdit={setEditCar} onToggle={async (c) => { await api(`${P}/cars/${c.id}`, 'PATCH', { active: !c.active }); load(); }} />}
+          {tab === 'requirements' && <RequirementsTab P={P} api={api} tenant={state.tenant} renters={state.renters} onSaved={(m) => { setToast(m); load(); }} />}
           {tab === 'share' && <><GoogleCard cx={cx} state={state} onToast={setToast} onChanged={load} /><div className="mt16" /><Share cx={cx} state={state} onReset={async () => { await api(`${P}/reset`, 'POST'); setToast('Demo data reset'); load(); }} /></>}
           {tab === 'business' && <Business cx={cx} state={state} onSaved={(m) => { setToast(m); load(); }} />}
         </div>
@@ -129,7 +132,7 @@ export default function Dashboard({ slug, base, tenantName, brandColor, isDemo }
           onSaved={(b) => { setBlockDraft(null); setToast(`Saved ${b.id} · ${SRC[b.source].label}. Booking page updated.`); load(); }}
         />
       )}
-      {openBooking && <BookingSheet state={state} booking={openBooking} onClose={() => setOpenBooking(null)} onStatus={setStatus} />}
+      {openBooking && <BookingSheet cx={cx} state={state} booking={openBooking} onClose={() => setOpenBooking(null)} onStatus={setStatus} />}
       {editCar && <CarSheet cx={cx} car={editCar === 'new' ? null : editCar} onClose={() => setEditCar(null)} onSaved={() => { setEditCar(null); setToast('Fleet updated'); load(); }} />}
       {toast && <div className="toast">{toast}</div>}
     </div>
@@ -470,7 +473,7 @@ function BlockSheet({ cx, state, draft, onClose, onSaved }: { cx: Ctx; state: St
   );
 }
 
-function BookingSheet({ state, booking: b, onClose, onStatus }: { state: State; booking: Booking; onClose: () => void; onStatus: (b: Booking, s: Booking['status']) => void }) {
+function BookingSheet({ cx, state, booking: b, onClose, onStatus }: { cx: Ctx; state: State; booking: Booking; onClose: () => void; onStatus: (b: Booking, s: Booking['status']) => void }) {
   const car = state.cars.find((c) => c.id === b.carId);
   const digits = b.customerPhone.replace(/[^\d+]/g, '');
   return (
@@ -489,6 +492,7 @@ function BookingSheet({ state, booking: b, onClose, onStatus }: { state: State; 
         {b.total > 0 && <div className="line sum"><span>Total</span><span>{peso(b.total)}</span></div>}
       </div>
       {b.notes && <p className="small mt12">{b.notes}</p>}
+      <BookingRenter P={cx.P} base={cx.base} tenant={state.tenant} renters={state.renters} booking={b} />
       <div className="row wraps mt16">
         {b.status === 'pending' && <button className="btn dark" onClick={() => onStatus(b, 'confirmed')}>Confirm</button>}
         {b.status !== 'cancelled' && <button className="btn" onClick={() => onStatus(b, 'cancelled')}>{b.status === 'pending' ? 'Decline' : 'Cancel & free dates'}</button>}

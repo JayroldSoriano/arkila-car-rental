@@ -46,7 +46,11 @@ app/
   api/t/[slug]/public                    public fleet + busy ranges (no names/phones)
   api/t/[slug]/bookings                  renter booking request (creates a pending hold)
   api/t/[slug]/cars/[carId]/ical         per-car iCal feed (busy times only)
-  api/t/[slug]/owner/*                   owner-only: login/logout, state, bookings, cars, settings, reset, google/*
+  api/t/[slug]/owner/*                   owner-only: login/logout, state, bookings, cars, settings, reset, google/*,
+                                         files (renter documents), renters/[id] (password reset)
+  api/t/[slug]/renter/*                  renter accounts: signup, login, logout, me, docs
+  [slug]/fleet, [slug]/fleet/[carId]     3D carousel + shop-style car page with live price and booking
+  [slug]/account, [slug]/contract/[ref]  renter's account (documents, bookings); signed agreement (owner or signer only)
   api/google/callback, api/google/webhook   Google OAuth return + push notifications (shared by all tenants)
   api/cron/google-sync                   daily safety-net sync (needs Bearer CRON_SECRET)
 components/                              Storefront, CarPage, Viewer360, MonthCalendar, Dashboard, SignupForm…
@@ -61,6 +65,9 @@ lib/
   gsync.ts        two-way sync engine (push, pull, watch channels)
   crypto.ts       AES-256-GCM for refresh tokens; HMAC-signed expiring tokens
   seed.ts         demo tenants, fleets and bookings
+  requirements.ts renter requirements + rental agreement (shared by browser and server; default PH template)
+  renter.ts       renter sessions (cookie rn_<slug>, signed, invalidated by password change)
+  files.ts        private files (renter-files/<slug>/…; locally /tmp/arkila-tenants/files)
   time.ts         Asia/Manila date helpers (all business dates are Manila time)
 middleware.ts                            host → tenant routing for subdomains / custom domains
 dev/                                     mock Google server + e2e sync test (not deployed logic)
@@ -85,6 +92,11 @@ scripts/fetch-model.mjs                  downloads + compresses the 3D model at 
    UID suffix `@arkila`, Google event tag `extendedProperties.private.arkila`, event id prefix `ark`, and
    `/tmp/arkila-tenants`. Renaming them logs owners out or duplicates calendar events. User-facing text says Garahe.
 7. Times are ISO strings with offset; business days are Asia/Manila. Use `lib/time.ts` helpers.
+8. **Renter requirements.** When a tenant has requirements or an enabled agreement (`needsAccount`), web bookings
+   need a signed-in renter with every required document and a signature on the exact agreement text the
+   server renders (`renderContract` + `contractVars`). The signed copy is a private file written before the
+   booking mutation and deleted if it fails. Renter files never go under `tenants/` (listTenantSlugs reads
+   that prefix as businesses). Owner bookings (walk-in, phone, Messenger) are not affected.
 
 ## Routing
 

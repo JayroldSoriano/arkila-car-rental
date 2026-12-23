@@ -7,16 +7,10 @@ import { rangesOverlap } from '@/lib/availability';
 import { fmtDate, fmtRange, fmtTime, manilaToday, rentalDays } from '@/lib/time';
 import FleetModel from './FleetModel';
 import MonthCalendar from './MonthCalendar';
+import Checkout, { type Booked } from './Checkout';
 import { Credits, peso } from './FleetShowcase';
 import { TIMES, useDates } from './useDates';
 import s from './fleet.module.css';
-
-interface Done {
-  ref: string;
-  total: number;
-  start: string;
-  end: string;
-}
 
 const HOUR = 3600_000;
 const MAX_MS = 60 * 24 * HOUR; // same limit createBooking enforces
@@ -46,12 +40,7 @@ export default function FleetCarPage({
   const [busy, setBusy] = useState(initialBusy);
   const [picking, setPicking] = useState<'from' | 'to'>('from');
   const [withDriver, setWithDriver] = useState(false);
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [notes, setNotes] = useState('');
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState('');
-  const [done, setDone] = useState<Done | null>(null);
+  const [done, setDone] = useState<Booked | null>(null);
 
   // The same checks createBooking runs, so what the renter sees here is what the server will accept.
   // Busy ranges already carry the turnaround buffer at their end; the buffer after this rental is added here.
@@ -89,29 +78,6 @@ export default function FleetCarPage({
     }
   };
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError('');
-    setSending(true);
-    try {
-      const r = await fetch(`/api/t/${tenant.slug}/bookings`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ carId: car.id, start, end, customerName: name, customerPhone: phone, withDriver, notes }),
-      });
-      const j = await r.json();
-      if (!r.ok) {
-        setError(j.error || 'Could not book');
-        if (r.status === 409) refresh();
-      } else {
-        setDone(j);
-        refresh();
-      }
-    } finally {
-      setSending(false);
-    }
-  };
-
   const msgText = done
     ? `Hi ${tenant.name}! I requested ${car.name} on your booking page. Ref ${done.ref}, ${fmtRange(done.start, done.end)}, total ${peso(done.total)}. How do I pay the deposit?`
     : `Hi! Is the ${car.name} available ${fmtDate(sel.from)} ${fmtTime(sel.ft)} to ${fmtDate(sel.to)} ${fmtTime(sel.tt)}?`;
@@ -129,9 +95,14 @@ export default function FleetCarPage({
         <a href={back} className={s.navName}>
           {tenant.name}
         </a>
-        <a href={back} className={s.navGhost}>
-          ← All cars
-        </a>
+        <span className={s.navLinks}>
+          <a href={`${base}/account`} className={s.navGhost}>
+            My account
+          </a>
+          <a href={back} className={s.navGhost}>
+            ← All cars
+          </a>
+        </span>
       </nav>
 
       <main className={s.product} style={{ '--car': car.color } as CSSProperties}>
@@ -200,22 +171,16 @@ export default function FleetCarPage({
                     Send ref on {chatLabel}
                   </a>
                 )}
-                <button
-                  type="button"
-                  className={s.btnGhost}
-                  onClick={() => {
-                    setDone(null);
-                    setName('');
-                    setPhone('');
-                    setNotes('');
-                  }}
-                >
+                <a className={s.btnGhost} href={`${base}/account`}>
+                  My bookings
+                </a>
+                <button type="button" className={s.btnGhost} onClick={() => setDone(null)}>
                   Book other dates
                 </button>
               </div>
             </div>
           ) : (
-            <form className={s.panel} onSubmit={submit}>
+            <div className={s.panel}>
               <h2 className={s.h3}>Book this car</h2>
               <div className={s.when}>
                 <label className={s.field}>
@@ -302,29 +267,26 @@ export default function FleetCarPage({
                 </div>
               )}
 
-              <label className={s.field}>
-                <span>Full name</span>
-                <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Juan Dela Cruz" autoComplete="name" />
-              </label>
-              <label className={s.field}>
-                <span>Mobile number</span>
-                <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="0917 123 4567" inputMode="tel" autoComplete="tel" />
-              </label>
-              <label className={s.field}>
-                <span>Notes (optional)</span>
-                <textarea value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Pickup location, destination, child seat…" rows={2} />
-              </label>
-
-              {error && <p className={`${s.avail} ${s.availBad}`}>{error}</p>}
-              <button className={`${s.btn} ${s.btnBlock}`} disabled={!!problem || sending}>
-                {sending ? 'Checking the calendar…' : valid && !problem ? `Request booking · ${peso(total)}` : 'Request booking'}
-              </button>
+              <Checkout
+                tenant={tenant}
+                car={car}
+                start={start}
+                end={end}
+                withDriver={withDriver}
+                total={total}
+                datesOk={!problem}
+                onBooked={(b) => {
+                  setDone(b);
+                  refresh();
+                }}
+                onConflict={refresh}
+              />
               {mLink && (
                 <a className={`${s.btnGhost} ${s.btnBlock}`} href={mLink} target="_blank" rel="noreferrer">
                   Ask on {chatLabel} instead
                 </a>
               )}
-            </form>
+            </div>
           )}
         </div>
       </main>

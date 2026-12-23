@@ -1,0 +1,368 @@
+/* Checkout: account, requirements, agreement. Theme-neutral: text uses the page's color, lines and
+   fields are tints of currentColor, actions use the tenant's --accent. Works on the dark fleet pages
+   and the light car page. */
+
+.root {
+  --ck-line: color-mix(in srgb, currentColor 16%, transparent);
+  --ck-fill: color-mix(in srgb, currentColor 6%, transparent);
+  --ck-muted: color-mix(in srgb, currentColor 62%, transparent);
+  --ck-ok: #22a55a;
+  --ck-bad: #e5484d;
+  --ck-acc: var(--accent, #ff5a1f);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.box,
+.step {
+  --ck-line: color-mix(in srgb, currentColor 16%, transparent);
+  --ck-fill: color-mix(in srgb, currentColor 6%, transparent);
+  --ck-muted: color-mix(in srgb, currentColor 62%, transparent);
+  --ck-acc: var(--accent, #ff5a1f);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.step {
+  padding: 14px;
+  border: 1px solid var(--ck-line);
+  border-radius: 16px;
+}
+.stepHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.stepHead h3 {
+  margin: 0;
+  flex: 1;
+  font-size: 16px;
+}
+.stepNo {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ck-fill);
+  border: 1px solid var(--ck-line);
+  font-size: 13px;
+  font-weight: 800;
+}
+.stepOk {
+  background: var(--ck-ok);
+  border-color: var(--ck-ok);
+  color: #fff;
+}
+.aside {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ck-muted);
+}
+.asideOk {
+  color: var(--ck-ok);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--ck-fill);
+}
+.tabs button {
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ck-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tabs .tabOn {
+  background: currentColor;
+}
+.tabs .tabOn {
+  color: inherit;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ck-muted, inherit);
+  opacity: 0.9;
+}
+.bad {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ck-bad, #e5484d);
+  background: color-mix(in srgb, #e5484d 12%, transparent);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.field > span {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ck-muted);
+}
+.field input,
+.field textarea,
+.reqInput input[type='text'],
+.reqInput input[type='date'] {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ck-line);
+  background: var(--ck-fill);
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+}
+.field textarea {
+  resize: vertical;
+}
+.field input:focus,
+.field textarea:focus,
+.reqInput input:focus {
+  outline: 2px solid color-mix(in srgb, var(--ck-acc) 70%, transparent);
+  outline-offset: 1px;
+}
+.check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ck-muted);
+  cursor: pointer;
+}
+.check input {
+  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--ck-acc);
+}
+
+.primary,
+.small {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ck-acc);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.primary {
+  width: 100%;
+  padding: 14px 22px;
+  font-size: 15px;
+}
+.small {
+  flex: none;
+  padding: 10px 16px;
+  font-size: 14px;
+}
+.primary:disabled,
+.small:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.link {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ck-acc);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ck-fill);
+  font-size: 14px;
+}
+
+/* requirement rows */
+.reqs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.req {
+  --ck-line: color-mix(in srgb, currentColor 16%, transparent);
+  --ck-fill: color-mix(in srgb, currentColor 6%, transparent);
+  --ck-muted: color-mix(in srgb, currentColor 62%, transparent);
+  --ck-acc: var(--accent, #ff5a1f);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ck-line);
+}
+.reqDone {
+  border-color: color-mix(in srgb, #22a55a 45%, transparent);
+  background: color-mix(in srgb, #22a55a 7%, transparent);
+}
+.reqHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.reqMark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--ck-fill);
+  border: 1px solid var(--ck-line);
+}
+.reqDone .reqMark {
+  background: #22a55a;
+  border-color: #22a55a;
+  color: #fff;
+}
+.reqText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.reqText b {
+  font-size: 14px;
+}
+.reqText small {
+  font-size: 12px;
+  color: var(--ck-muted);
+  overflow-wrap: anywhere;
+}
+.reqText .onFile {
+  color: #22a55a;
+}
+.reqText .onFile a {
+  color: inherit;
+}
+.optional {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--ck-fill);
+  color: var(--ck-muted);
+}
+.reqInput {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.reqInput input[type='file'] {
+  max-width: 100%;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ck-muted);
+}
+.reqInput input[type='file']::file-selector-button {
+  margin-right: 10px;
+  padding: 9px 14px;
+  border: 1px solid var(--ck-line);
+  border-radius: 999px;
+  background: var(--ck-fill);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.reqInput input[type='text'],
+.reqInput input[type='date'] {
+  flex: 1;
+}
+.reqInput small {
+  font-size: 12px;
+  color: var(--ck-muted);
+}
+/* Kept in the page (not display:none) so "Replace" can open the file picker. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* agreement */
+.contract {
+  max-height: 260px;
+  overflow: auto;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ck-line);
+  background: var(--ck-fill);
+  font-size: 13px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+.sigWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sig {
+  width: 100%;
+  height: 150px;
+  border-radius: 12px;
+  border: 1px dashed var(--ck-line);
+  background: #fff;
+  touch-action: none;
+  cursor: crosshair;
+}
+.sigBar {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ck-muted);
+}

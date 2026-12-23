@@ -2,6 +2,7 @@ import 'server-only';
 import type { Booking, Car, Tenant, TenantDb } from './types';
 import { addDays, manilaToday, rentalDays, toIso } from './time';
 import { hashPin } from './pin';
+import { defaultContract, SUGGESTED_REQUIREMENTS } from './requirements';
 
 export const SAMPLE_MODEL = '/models/car-concept.glb';
 export const DEMO_PIN = '1234';
@@ -101,6 +102,9 @@ export function seedDemoTenant(slug: string): TenantDb | null {
     ...hashPin(DEMO_PIN),
     isDemo: true,
     createdAt: now,
+    // Demo portals show the requirements and agreement steps with the suggested Philippine set.
+    requirements: SUGGESTED_REQUIREMENTS.map((r, i) => ({ ...r, id: `rq_demo${i + 1}` })),
+    contract: defaultContract(),
   });
   if (slug === 'sakay-rentals') {
     const cars = SAKAY_CARS.map((c) => mkCar(c, now));

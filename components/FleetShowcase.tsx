@@ -361,9 +361,14 @@ export default function FleetShowcase({
         <a href={base || '/'} className={s.navName}>
           {tenant.name}
         </a>
-        <a href={base || '/'} className={s.navBtn}>
-          All rentals
-        </a>
+        <span className={s.navLinks}>
+          <a href={`${base}/account`} className={s.navGhost}>
+            My account
+          </a>
+          <a href={base || '/'} className={s.navBtn}>
+            All rentals
+          </a>
+        </span>
       </nav>
       <header className={s.head}>
         <div>
