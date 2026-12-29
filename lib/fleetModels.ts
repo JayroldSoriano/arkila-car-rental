@@ -37,7 +37,7 @@ interface FleetModel {
   /** The body color is one material, so the car can take its own color. */
   repaint?: boolean;
   /** The color of a car that can't be repainted, as a name from PAINTS in lib/showroom.ts. */
-  painted?: 'silver' | 'red' | 'black';
+  painted?: 'silver' | 'red' | 'black' | 'grey';
   credit: ModelCredit;
 }
 
@@ -121,7 +121,7 @@ export const FLEET_MODELS: FleetModel[] = [
     match: ['outlander'],
     exclude: [],
     file: `${FLEET_DIR}/outlander.glb`,
-    painted: 'black',
+    painted: 'grey',
     credit: { title: '2026 Mitsubishi Outlander ES', author: 'twr422', source: 'https://sketchfab.com/3d-models/2026-mitsubishi-outlander-es-6347047d7187409aa85df73559f5298e', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   },
   {
