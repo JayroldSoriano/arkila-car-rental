@@ -230,7 +230,9 @@ export default function FleetCarPage({
             ) : (
               <>
                 <h2 id="book-title">Your dates</h2>
-                <DateFields sel={sel} update={update} />
+                <div className={b.trip}>
+                  <DateFields sel={sel} update={update} />
+                </div>
                 <div className={b.days} role="group" aria-label="Next two weeks: tap a pickup day, then a return day">
                   {twoWeeks.map((d) => {
                     const st = dayStatus(busy, d);
@@ -310,10 +312,11 @@ export default function FleetCarPage({
                         </div>
                       )}
                     </dl>
-                    <p className={b.note}>
-                      {duration(ms)}
-                      {ms % (24 * HOUR) > 60_000 ? `, charged as ${plural(days, 'day')} (each started 24 hours counts as a day)` : ''}.
-                    </p>
+                    {ms % (24 * HOUR) > 60_000 && (
+                      <p className={b.note}>
+                        {duration(ms)}, charged as {plural(days, 'day')} (each started 24 hours counts as a day).
+                      </p>
+                    )}
                   </>
                 )}
 

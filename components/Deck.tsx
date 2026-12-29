@@ -248,6 +248,7 @@ export function Deck({
         e.stopPropagation();
       }}
     >
+      <div className={s.booth}>
       {cars.map((c, i) => {
         const word = modelWord(c.name);
         const near = Math.abs(i - index) <= 2;
@@ -291,6 +292,7 @@ export function Deck({
           </Fragment>
         );
       })}
+      </div>
 
       {show3d && car.model && (
         <div className={`${s.live3d} ${ready3d ? s.live3dOn : ''}`}>

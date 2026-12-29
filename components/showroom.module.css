@@ -164,7 +164,6 @@
   position: relative;
   flex: 1 1 auto;
   min-height: 250px;
-  container-type: size;
   overflow: hidden;
   touch-action: pan-y;
   user-select: none;
@@ -173,6 +172,13 @@
 }
 .deck:active {
   cursor: grabbing;
+}
+/* The car and its name are sized from this box. It is laid out from the deck's final size, which the deck
+   itself can't offer while its own height still depends on the page. */
+.booth {
+  position: absolute;
+  inset: 0;
+  container-type: size;
 }
 .word {
   --size: min(calc(97cqw / (var(--len) * 0.69)), 62cqh);

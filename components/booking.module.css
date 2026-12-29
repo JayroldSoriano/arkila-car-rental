@@ -43,6 +43,21 @@
   container-type: size;
   overflow: hidden;
 }
+/* In the side panel each date sits above its time, so the whole date always fits. */
+.trip > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.trip > div > div {
+  grid-template-columns: minmax(0, 1fr);
+}
+.trip :is(input, select) {
+  width: 100%;
+  padding-left: 12px;
+}
+.trip input {
+  padding-bottom: 0;
+}
 .others {
   position: relative;
   z-index: 3;
