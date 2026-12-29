@@ -72,7 +72,7 @@ export const FLEET_MODELS: FleetModel[] = [
     key: 'corolla',
     match: ['corolla', 'altis'],
     exclude: ['cross'],
-    file: `${FLEET_DIR}/corolla.glb`,
+    file: `${FLEET_DIR}/corolla-clean.glb`,
     painted: 'red',
     credit: { title: 'Toyota Corolla E170 2017', author: 'Blender Boy', source: 'https://sketchfab.com/3d-models/toyota-corolla-e170-2017-d87af59849814c5cb35a0c233f2c2f19', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' },
   },
