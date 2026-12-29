@@ -1,0 +1,469 @@
+/* Booking and account: the car stays on its stage, and the counter beside it (below it on a phone) takes
+   the dates, the driver, the price and the renter's details. Colors and type come from showroom.module.css. */
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 34vw);
+  align-items: start;
+}
+.page .stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  max-height: none;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: -8px;
+  padding: 9px 14px 9px 8px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.back:hover {
+  background: var(--chip);
+}
+.back svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.deck {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 220px;
+  container-type: size;
+  overflow: hidden;
+}
+.others {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+  padding: 10px var(--gut) 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.others a {
+  flex: none;
+  width: 96px;
+  font-size: 13px;
+  text-decoration: none;
+}
+.others a > span:first-child {
+  aspect-ratio: 2 / 1;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
+}
+.others a > span:last-child {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- counter ---------- */
+.side {
+  min-width: 0;
+  padding: clamp(20px, 4vh, 40px) clamp(20px, 2.6vw, 44px) 40px;
+}
+.who h1 {
+  margin: 0;
+  font-size: clamp(27px, 2.5vw, 38px);
+  font-weight: 800;
+  font-stretch: 114%;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.who .features {
+  margin-top: 12px;
+  font-size: 14px;
+}
+.who .rate {
+  margin-top: 18px;
+}
+.rate b {
+  font-size: 25px;
+  font-weight: 800;
+  font-stretch: 114%;
+  letter-spacing: -0.03em;
+  color: var(--paper);
+}
+.book {
+  margin-top: 8px;
+  scroll-margin-top: 12px;
+}
+.book h2,
+.card h2 {
+  margin: 32px 0 12px;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.lead {
+  margin: 0 0 18px;
+  color: var(--paper-2);
+}
+.note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--paper-3);
+}
+
+/* Next two weeks at a glance: tap a pickup day, then a return day. */
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 10px;
+}
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ink-2);
+  color: var(--paper);
+  font: inherit;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.day span {
+  font-size: 12px;
+  color: var(--paper-2);
+}
+.day b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.day:hover:not(:disabled) {
+  background: var(--ink-3);
+}
+.day_partial {
+  background: linear-gradient(to top, rgba(255, 156, 140, 0.55) 3px, var(--ink-2) 3px);
+}
+.day_busy {
+  background: transparent;
+  color: var(--paper-3);
+  cursor: not-allowed;
+}
+.day_busy b {
+  text-decoration: line-through;
+}
+.dayOn:not(:disabled),
+.dayOn:hover:not(:disabled) {
+  background: var(--paper);
+  color: var(--ink);
+}
+.dayOn:not(:disabled) span {
+  color: inherit;
+}
+.dayBad:not(:disabled) {
+  background: rgba(255, 156, 140, 0.2);
+  color: var(--bad);
+}
+
+/* The shared month calendar, re-colored for this page. */
+.calendar {
+  --good-soft: rgba(125, 219, 161, 0.16);
+  --line-2: rgba(255, 255, 255, 0.08);
+  margin-top: 6px;
+}
+.calendar summary {
+  padding: 8px 0;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.calendar > p {
+  margin: 4px 0 10px;
+  font-size: 13px;
+  color: var(--paper-2);
+}
+.calendar :global(.btn) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--paper);
+}
+.calendar :global(.cal .wd),
+.calendar :global(.legend) {
+  color: var(--paper-2);
+}
+.calendar :global(.cal .d) {
+  color: var(--paper);
+}
+.calendar :global(.cal .d:hover:not(:disabled)) {
+  border-color: var(--paper);
+}
+.calendar :global(.cal .d.past),
+.calendar :global(.cal .d.busy) {
+  color: rgba(255, 255, 255, 0.32);
+}
+.calendar :global(.cal .d.inrange) {
+  background: var(--ink-3);
+  color: var(--paper);
+}
+.calendar :global(.cal .d.sel) {
+  background: var(--paper);
+  border-color: var(--paper);
+  color: var(--ink);
+}
+
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.seg button {
+  min-height: 62px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ink-2);
+  color: var(--paper);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.seg button:hover {
+  background: var(--ink-3);
+}
+.seg button[aria-checked='true'] {
+  background: var(--paper);
+  color: var(--ink);
+}
+.seg b,
+.seg span {
+  display: block;
+}
+.seg span {
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.sum {
+  margin: 0;
+}
+.sum > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 5px 0;
+  color: var(--paper-2);
+}
+.sum dd {
+  margin: 0;
+  color: var(--paper);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.sum .total {
+  align-items: baseline;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule-2);
+  color: var(--paper);
+  font-weight: 700;
+}
+.total dd {
+  font-size: 27px;
+  font-weight: 800;
+  font-stretch: 114%;
+  letter-spacing: -0.03em;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink-3);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.quiet:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.ask {
+  width: 100%;
+  margin-top: 10px;
+}
+.side > :last-child {
+  margin-top: 40px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---------- phone bar ---------- */
+.bar {
+  display: none;
+}
+
+/* ---------- account ---------- */
+.accountTop {
+  --chip: var(--ink-3);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+.account {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(28px, 6vh, 64px) var(--gut) 72px;
+}
+.account h1 {
+  margin: 0;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 800;
+  font-stretch: 114%;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.account > p {
+  margin: 10px 0 0;
+  color: var(--paper-2);
+}
+.card {
+  margin-top: 28px;
+}
+.trips {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trips li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 10px;
+  border-radius: 16px;
+  background: var(--ink-2);
+}
+.trips b,
+.trips small {
+  display: block;
+}
+.trips small {
+  font-size: 13.5px;
+  color: var(--paper-2);
+}
+.tripSide {
+  padding-right: 6px;
+  text-align: right;
+  font-size: 13.5px;
+}
+.tripSide a {
+  display: block;
+  margin-top: 4px;
+}
+.state {
+  font-weight: 650;
+  color: var(--paper-2);
+}
+.state[data-state='confirmed'] {
+  color: var(--ok);
+}
+.state[data-state='cancelled'] {
+  color: var(--bad);
+}
+
+@media (max-width: 900px) {
+  .page {
+    display: block;
+  }
+  .page .stage {
+    position: relative;
+    height: auto;
+    min-height: 0;
+  }
+  .deck {
+    height: 40svh;
+    min-height: 260px;
+    max-height: 420px;
+  }
+  .others {
+    display: none;
+  }
+  .side {
+    padding: 18px var(--gut) 110px;
+  }
+  .side :is(input, select, textarea) {
+    font-size: 16px;
+  }
+  .bar {
+    position: fixed;
+    z-index: 40;
+    inset: auto 0 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px var(--gut) calc(12px + env(safe-area-inset-bottom));
+    background: var(--ink);
+    border-top: 1px solid var(--rule);
+    transition: transform 0.35s var(--ease);
+  }
+  .bar p {
+    margin: 0;
+    color: var(--paper-2);
+  }
+  .bar b {
+    font-size: 21px;
+    font-weight: 800;
+    font-stretch: 114%;
+    letter-spacing: -0.03em;
+    color: var(--paper);
+  }
+  .barHidden {
+    transform: translateY(105%);
+    visibility: hidden;
+  }
+}
+@media (max-width: 560px) {
+  .trips li {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+  .tripSide {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    text-align: left;
+  }
+  .tripSide a {
+    margin: 0;
+  }
+}

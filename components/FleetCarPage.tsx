@@ -1,53 +1,39 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import type { FleetCar } from '@/lib/fleetModels';
 import type { BusyRange, PublicTenant } from '@/lib/types';
-import { dayStatus, rangesOverlap } from '@/lib/availability';
-import { addDays, fmtDate, fmtRange, fmtTime, manilaToday, rentalDays, toIso, weekdayShort } from '@/lib/time';
+import { css, type StagedCar } from '@/lib/showroom';
+import { dayStatus } from '@/lib/availability';
+import { addDays, fmtDate, fmtRange, fmtTime, manilaToday, rentalDays, weekdayShort } from '@/lib/time';
+import { nextOpenDates, tripProblem } from '@/lib/trip';
 import FleetModel from './FleetModel';
 import MonthCalendar from './MonthCalendar';
 import Checkout, { type Booked } from './Checkout';
-import { BigName, Credits, SpecPlate, peso } from './FleetShowcase';
-import { TIMES, useDates } from './useDates';
-import s from './fleet.module.css';
+import { CarSwatch, Credits, modelWord, peso, plural, specLine } from './carBits';
+import { DateFields } from './Storefront';
+import { useDates } from './useDates';
+import s from './showroom.module.css';
+import b from './booking.module.css';
 
 const HOUR = 3600_000;
-const MAX_MS = 60 * 24 * HOUR; // same limit createBooking enforces
 
 /** "2 days 3 hours" for the time between pickup and return. */
 function duration(ms: number): string {
   const h = Math.round(ms / HOUR);
-  const d = Math.floor(h / 24);
-  const r = h % 24;
-  const parts = [d && `${d} day${d > 1 ? 's' : ''}`, r && `${r} hour${r > 1 ? 's' : ''}`].filter(Boolean);
-  return parts.join(' ') || 'Under an hour';
+  return [h >= 24 && plural(Math.floor(h / 24), 'day'), h % 24 && plural(h % 24, 'hour')].filter(Boolean).join(' ') || 'Under an hour';
 }
 
-/**
- * When the chosen dates clash, the same trip length moved forward to the first dates that pass the
- * same overlap check as below (including the turnaround buffer). Only a suggestion: the server
- * still checks the request.
- */
-function nextOpenDates(busy: BusyRange[], sel: { from: string; ft: string; to: string; tt: string }, bufferHours: number) {
-  for (let k = 1; k <= 90; k++) {
-    const from = addDays(sel.from, k);
-    const to = addDays(sel.to, k);
-    const end = new Date(Date.parse(toIso(to, sel.tt)) + bufferHours * HOUR).toISOString();
-    if (!rangesOverlap(busy, toIso(from, sel.ft), end)) return { from, to };
-  }
-  return null;
-}
-
-/** One car, shop-style: the car on a turntable on the left, details and live booking on the right. */
+/** One car: it keeps its place on the stage from the landing page, and the counter beside it takes the booking. */
 export default function FleetCarPage({
   tenant,
   car,
+  fleet,
   busy: initialBusy,
   base,
 }: {
   tenant: PublicTenant;
-  car: FleetCar;
+  car: StagedCar;
+  fleet: StagedCar[];
   busy: BusyRange[];
   base: string;
 }) {
@@ -56,21 +42,23 @@ export default function FleetCarPage({
   const [picking, setPicking] = useState<'from' | 'to'>('from');
   const [withDriver, setWithDriver] = useState(false);
   const [done, setDone] = useState<Booked | null>(null);
+  const [in3d, setIn3d] = useState(false);
+  const [ready3d, setReady3d] = useState(false);
 
-  // The same checks createBooking runs, so what the renter sees here is what the server will accept.
-  // Busy ranges already carry the turnaround buffer at their end; the buffer after this rental is added here.
+  const issue = tripProblem(busy, start, end, tenant.bufferHours);
+  const problem =
+    issue === 'order'
+      ? 'Return must be after pickup.'
+      : issue === 'past'
+        ? 'Pickup time is in the past.'
+        : issue === 'long'
+          ? 'Bookings are limited to 60 days.'
+          : issue === 'taken'
+            ? `Already booked for part of this time${tenant.bufferHours ? ` (including a ${tenant.bufferHours}-hour turnaround)` : ''}.`
+            : '';
+  const suggestion = issue === 'taken' ? nextOpenDates(busy, sel, tenant.bufferHours) : null;
+
   const ms = Date.parse(end) - Date.parse(start);
-  const bufferedEnd = new Date(Date.parse(end) + tenant.bufferHours * HOUR).toISOString();
-  const problem = !valid
-    ? 'Return must be after pickup.'
-    : Date.parse(start) < Date.now() - 15 * 60_000
-      ? 'Pickup time is in the past.'
-      : ms > MAX_MS
-        ? 'Bookings are limited to 60 days.'
-        : rangesOverlap(busy, start, bufferedEnd)
-          ? `Already booked for part of this time${tenant.bufferHours ? ` (including a ${tenant.bufferHours}-hour turnaround)` : ''}. Try other dates on the calendar.`
-          : '';
-
   const days = valid ? rentalDays(start, end) : 0;
   const driverRate = withDriver && car.driverRatePerDay ? car.driverRatePerDay : 0;
   const rentTotal = days * car.ratePerDay;
@@ -80,7 +68,7 @@ export default function FleetCarPage({
 
   const refresh = async () => {
     const r = await fetch(`/api/t/${tenant.slug}/public`, { cache: 'no-store' });
-    if (r.ok) setBusy(((await r.json()).busy as BusyRange[]).filter((b) => b.carId === car.id));
+    if (r.ok) setBusy(((await r.json()).busy as BusyRange[]).filter((x) => x.carId === car.id));
   };
 
   const onPick = (date: string) => {
@@ -102,13 +90,14 @@ export default function FleetCarPage({
       ? `sms:${tenant.phone.replace(/[^\d+]/g, '')}?&body=${encodeURIComponent(msgText)}`
       : '';
   const chatLabel = tenant.messengerUsername ? 'Messenger' : 'SMS';
-  const back = `${base}/fleet?car=${car.id}`;
+  const back = `${base || '/'}?${query}&car=${car.id}`;
 
-  /* ---------- presentation only: quick date picks and the phone booking bar ---------- */
-
-  const suggestion = problem.startsWith('Already booked') ? nextOpenDates(busy, sel, tenant.bufferHours) : null;
   const today = manilaToday();
   const twoWeeks = Array.from({ length: 14 }, (_, i) => addDays(today, i));
+  const word = modelWord(car.name);
+  const at = fleet.findIndex((c) => c.id === car.id);
+  const others = [...fleet.slice(at + 1), ...fleet.slice(0, Math.max(0, at))];
+  const carHref = (c: StagedCar) => `${base}/fleet/${c.id}?${query}`;
 
   // On phones the booking form sits below the car; a bar keeps the price and a way to it in reach.
   const bookRef = useRef<HTMLElement>(null);
@@ -120,150 +109,129 @@ export default function FleetCarPage({
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  const toBooking = () => bookRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
     <div className={s.root}>
-      <nav className={s.nav}>
-        <a href={`${base || '/'}?${query}`} className={s.navName}>
-          {tenant.name}
-        </a>
-        <span className={s.navLinks}>
-          <a href={`${base}/account`} className={s.navGhost}>
-            My account
-          </a>
-          <a href={back} className={s.navGhost}>
-            ← All cars
-          </a>
-        </span>
-      </nav>
-
-      <main className={s.product} style={{ '--car': car.color } as CSSProperties}>
-        <div className={s.productStage}>
-          <span className={s.floor} aria-hidden />
-          <BigName name={car.name} />
-          {car.model ? (
-            <FleetModel model={car.model} color={car.color} alt={`${car.name} in 3D`} eager interactive />
-          ) : (
-            <span className={s.noModel} aria-hidden>
-              {car.name.split(' ')[0]}
+      <main className={b.page}>
+        <section
+          className={`${s.stage} ${b.stage}`}
+          data-tone={car.backdrop.light ? 'light' : 'dark'}
+          style={{ '--wall': css(car.backdrop.wall) } as CSSProperties}
+          aria-label={`${car.name} on display`}
+        >
+          <header className={s.top}>
+            <a href={back} className={b.back}>
+              <svg viewBox="0 0 24 24" aria-hidden>
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+              All cars
+            </a>
+            <nav className={s.topLinks}>
+              <a href={`${base}/account`}>My account</a>
+            </nav>
+          </header>
+          <div className={b.deck}>
+            <span className={s.word} style={{ '--len': Math.max(4, word.length) } as CSSProperties} aria-hidden>
+              {word}
             </span>
-          )}
-          <p className={s.stageHint}>
-            {car.model && (
-              <span className={s.dragHint}>
+            <div className={`${s.slide} ${ready3d ? s.slideGone : ''}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={car.pics.hero} alt={`${car.name}${car.colorName ? ` in ${car.colorName.toLowerCase()}` : ''}`} width={1200} height={631} fetchPriority="high" />
+            </div>
+            {in3d && car.model && (
+              <div className={`${s.live3d} ${ready3d ? s.live3dOn : ''}`}>
+                <FleetModel model={car.model} color={car.color} alt={`${car.name} in 3D`} eager interactive onReady={() => setReady3d(true)} />
+              </div>
+            )}
+            {car.model && !car.model.standIn && (
+              <button
+                type="button"
+                className={s.turn}
+                onClick={() => {
+                  setReady3d(false);
+                  setIn3d(!in3d);
+                }}
+              >
                 <svg viewBox="0 0 24 24" aria-hidden>
-                  <path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4" />
+                  <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9" />
                 </svg>
-                Drag to turn the car
-              </span>
+                {in3d ? (ready3d ? 'Close 3D' : 'Loading 3D…') : 'Turn it in 3D'}
+              </button>
             )}
-            {car.model?.standIn && <span>The 3D model shows the body type, not the exact car</span>}
-          </p>
-        </div>
-
-        <div className={s.productInfo}>
-          <p className={s.kicker}>
-            {car.type}
-            {car.colorName && (
-              <>
-                <i className={s.dot} style={{ background: car.color }} />
-                {car.colorName}
-              </>
-            )}
-          </p>
-          <h1 className={s.productName}>{car.name}</h1>
-          <SpecPlate car={car} />
-          {car.features.length > 0 && (
-            <ul className={s.chips}>
-              {car.features.map((f) => (
-                <li key={f}>{f}</li>
+          </div>
+          {others.length > 0 && (
+            <nav className={b.others} aria-label="Other cars">
+              {others.map((c) => (
+                <a key={c.id} href={carHref(c)} title={c.name}>
+                  <CarSwatch pics={c.pics} backdrop={c.backdrop} />
+                  <span>{modelWord(c.name)}</span>
+                </a>
               ))}
-            </ul>
+            </nav>
           )}
-          <div className={s.priceRow}>
-            <p className={s.rate}>
-              {peso(car.ratePerDay)}
-              <span> a day, self-drive</span>
+        </section>
+
+        <div className={b.side}>
+          <div className={`${s.who} ${b.who}`}>
+            <h1>{car.name}</h1>
+            <p>{specLine(car)}</p>
+            <p className={s.paint}>
+              <i style={{ background: car.color }} />
+              {car.colorName}
+              {car.model?.standIn && <span>The picture shows this body type, not the exact car</span>}
             </p>
-            {car.driverRatePerDay != null && <p className={s.tiny}>With driver: add {peso(car.driverRatePerDay)} a day</p>}
+            {car.features.length > 0 && <p className={b.features}>{car.features.join(', ')}</p>}
+            <p className={b.rate}>
+              <b>{peso(car.ratePerDay)}</b> a day
+              {car.driverRatePerDay != null && <span>, or {peso(car.ratePerDay + car.driverRatePerDay)} with a driver</span>}
+            </p>
           </div>
 
-          {/* Booking: dates, driver and price here; account, requirements, agreement and the request in <Checkout>. */}
-          <section ref={bookRef} id="book" className={s.book} aria-labelledby="book-title">
+          {/* Dates, driver and price here; account, requirements, agreement and the request in <Checkout>. */}
+          <section ref={bookRef} id="book" className={b.book} aria-labelledby="book-title">
             {done ? (
-              <div className={s.panel}>
-                <span className={`${s.pill} ${s.pillOpen}`}>Request sent · dates on hold</span>
-                <h2 id="book-title" className={s.h3}>
-                  Booking ref {done.ref}
-                </h2>
-                <p className={s.small}>{fmtRange(done.start, done.end)}</p>
-                <div className={s.totals}>
-                  <div>
-                    <span>Total</span>
-                    <b>{peso(done.total)}</b>
-                  </div>
-                  <div>
-                    <span>Deposit to confirm ({tenant.depositPct}%)</span>
-                    <b>{peso(Math.round((done.total * tenant.depositPct) / 100))}</b>
-                  </div>
-                </div>
-                <p className={s.small}>
-                  {tenant.name} will confirm and send deposit details. These dates are held for you and can’t be booked by anyone else meanwhile.
+              <>
+                <h2 id="book-title">Request sent</h2>
+                <p className={b.lead}>
+                  {tenant.name} will confirm and send deposit details. Your dates are on hold, so nobody else can book them meanwhile.
                 </p>
-                <div className={s.ctaRow}>
+                <dl className={b.sum}>
+                  <div>
+                    <dt>Booking ref</dt>
+                    <dd>{done.ref}</dd>
+                  </div>
+                  <div>
+                    <dt>When</dt>
+                    <dd>{fmtRange(done.start, done.end)}</dd>
+                  </div>
+                  <div>
+                    <dt>Total</dt>
+                    <dd>{peso(done.total)}</dd>
+                  </div>
+                  <div>
+                    <dt>Deposit to confirm ({tenant.depositPct}%)</dt>
+                    <dd>{peso(Math.round((done.total * tenant.depositPct) / 100))}</dd>
+                  </div>
+                </dl>
+                <div className={b.actions}>
                   {mLink && (
-                    <a className={s.btn} href={mLink} target="_blank" rel="noreferrer">
+                    <a className={s.cta} href={mLink} target="_blank" rel="noreferrer">
                       Send ref on {chatLabel}
                     </a>
                   )}
-                  <a className={s.btnGhost} href={`${base}/account`}>
+                  <a className={b.quiet} href={`${base}/account`}>
                     My bookings
                   </a>
-                  <button type="button" className={s.btnGhost} onClick={() => setDone(null)}>
+                  <button type="button" className={b.quiet} onClick={() => setDone(null)}>
                     Book other dates
                   </button>
                 </div>
-              </div>
+              </>
             ) : (
-              <div className={s.panel}>
-                <h2 id="book-title" className={s.h3}>
-                  Book this car
-                </h2>
-
-                <p className={s.group}>When</p>
-                <div className={s.when}>
-                  <label className={s.field}>
-                    <span>Pickup</span>
-                    <input type="date" min={manilaToday()} value={sel.from} onChange={(e) => e.target.value && update({ from: e.target.value })} />
-                  </label>
-                  <label className={s.field}>
-                    <span>Time</span>
-                    <select value={sel.ft} onChange={(e) => update({ ft: e.target.value })}>
-                      {TIMES.map((t) => (
-                        <option key={t} value={t}>
-                          {fmtTime(t)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className={s.field}>
-                    <span>Return</span>
-                    <input type="date" min={sel.from} value={sel.to} onChange={(e) => e.target.value && update({ to: e.target.value })} />
-                  </label>
-                  <label className={s.field}>
-                    <span>Time</span>
-                    <select value={sel.tt} onChange={(e) => update({ tt: e.target.value })}>
-                      {TIMES.map((t) => (
-                        <option key={t} value={t}>
-                          {fmtTime(t)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-
-                <div className={s.days} role="group" aria-label="Next two weeks: tap a pickup day, then a return day">
+              <>
+                <h2 id="book-title">Your dates</h2>
+                <DateFields sel={sel} update={update} />
+                <div className={b.days} role="group" aria-label="Next two weeks: tap a pickup day, then a return day">
                   {twoWeeks.map((d) => {
                     const st = dayStatus(busy, d);
                     const inSel = d >= sel.from && d <= sel.to;
@@ -271,7 +239,7 @@ export default function FleetCarPage({
                       <button
                         type="button"
                         key={d}
-                        className={`${s.day} ${s[`day_${st}`]} ${inSel ? (problem ? s.dayBad : s.dayOn) : ''}`}
+                        className={`${b.day} ${b[`day_${st}`]} ${inSel ? (problem ? b.dayBad : b.dayOn) : ''}`}
                         disabled={st === 'busy'}
                         onClick={() => onPick(d)}
                         aria-label={`${fmtDate(d, true)}${st === 'busy' ? ', booked' : st === 'partial' ? ', partly booked' : ', open'}`}
@@ -283,70 +251,73 @@ export default function FleetCarPage({
                     );
                   })}
                 </div>
-
-                <details className={s.calendar}>
-                  <summary>Full calendar for this car</summary>
-                  <p className={s.tiny}>Tap a pickup day, then a return day.</p>
+                <p className={s.status} data-ok={!problem} role="status" aria-live="polite">
+                  {problem || 'Free on your dates'}
+                  {suggestion && (
+                    <button type="button" onClick={() => update(suggestion)}>
+                      Try {fmtDate(suggestion.from)} to {fmtDate(suggestion.to)}
+                    </button>
+                  )}
+                </p>
+                <details className={b.calendar}>
+                  <summary>See the full calendar</summary>
+                  <p>Tap a pickup day, then a return day.</p>
                   <MonthCalendar ranges={busy} from={sel.from} to={sel.to} onPick={onPick} />
                 </details>
 
                 {car.driverRatePerDay != null && (
                   <>
-                    <p className={s.group}>Driver</p>
-                    <div className={s.seg} role="radiogroup" aria-label="Driver">
-                      <button type="button" role="radio" aria-checked={!withDriver} className={!withDriver ? s.segOn : ''} onClick={() => setWithDriver(false)}>
-                        Self-drive
+                    <h2>Who drives?</h2>
+                    <div className={b.seg} role="radiogroup" aria-label="Driver">
+                      <button type="button" role="radio" aria-checked={!withDriver} onClick={() => setWithDriver(false)}>
+                        <b>Self-drive</b>
+                        <span>No added cost</span>
                       </button>
-                      <button type="button" role="radio" aria-checked={withDriver} className={withDriver ? s.segOn : ''} onClick={() => setWithDriver(true)}>
-                        With driver +{peso(car.driverRatePerDay)}/day
+                      <button type="button" role="radio" aria-checked={withDriver} onClick={() => setWithDriver(true)}>
+                        <b>With a driver</b>
+                        <span>+{peso(car.driverRatePerDay)} a day</span>
                       </button>
                     </div>
                   </>
                 )}
 
-                <div className={`${s.avail} ${problem ? s.availBad : s.availOk}`} role="status" aria-live="polite">
-                  <p>{problem || `Available ${fmtDate(sel.from, true)} ${fmtTime(sel.ft)} → ${fmtDate(sel.to, true)} ${fmtTime(sel.tt)}`}</p>
-                  {suggestion && (
-                    <button type="button" className={s.suggest} onClick={() => update(suggestion)}>
-                      Try {fmtDate(suggestion.from)} – {fmtDate(suggestion.to)} instead
-                    </button>
-                  )}
-                </div>
-
                 {valid && (
-                  <div className={s.totals}>
-                    <div>
-                      <span>
-                        {peso(car.ratePerDay)} × {days} day{days > 1 ? 's' : ''}
-                      </span>
-                      <span>{peso(rentTotal)}</span>
-                    </div>
-                    {driverRate > 0 && (
+                  <>
+                    <h2>Price</h2>
+                    <dl className={b.sum}>
                       <div>
-                        <span>
-                          Driver {peso(driverRate)} × {days} day{days > 1 ? 's' : ''}
-                        </span>
-                        <span>{peso(driverTotal)}</span>
+                        <dt>
+                          Car, {peso(car.ratePerDay)} × {plural(days, 'day')}
+                        </dt>
+                        <dd>{peso(rentTotal)}</dd>
                       </div>
-                    )}
-                    <div className={s.totalSum}>
-                      <span>Total</span>
-                      <b>{peso(total)}</b>
-                    </div>
-                    {tenant.depositPct > 0 && (
-                      <div className={s.muted}>
-                        <span>Deposit to confirm ({tenant.depositPct}%)</span>
-                        <span>{peso(deposit)}</span>
+                      {driverRate > 0 && (
+                        <div>
+                          <dt>
+                            Driver, {peso(driverRate)} × {plural(days, 'day')}
+                          </dt>
+                          <dd>{peso(driverTotal)}</dd>
+                        </div>
+                      )}
+                      <div className={b.total}>
+                        <dt>Total</dt>
+                        <dd>{peso(total)}</dd>
                       </div>
-                    )}
-                    <p className={s.tiny}>
+                      {tenant.depositPct > 0 && (
+                        <div>
+                          <dt>Deposit to confirm ({tenant.depositPct}%)</dt>
+                          <dd>{peso(deposit)}</dd>
+                        </div>
+                      )}
+                    </dl>
+                    <p className={b.note}>
                       {duration(ms)}
-                      {ms % (24 * HOUR) > 60_000 ? `, charged as ${days} day${days > 1 ? 's' : ''} (each started 24 hours counts as a day)` : ''}.
+                      {ms % (24 * HOUR) > 60_000 ? `, charged as ${plural(days, 'day')} (each started 24 hours counts as a day)` : ''}.
                     </p>
-                  </div>
+                  </>
                 )}
 
-                <p className={s.group}>Your details</p>
+                <h2>Your details</h2>
                 <Checkout
                   tenant={tenant}
                   car={car}
@@ -355,36 +326,35 @@ export default function FleetCarPage({
                   withDriver={withDriver}
                   total={total}
                   datesOk={!problem}
-                  onBooked={(b) => {
-                    setDone(b);
+                  onBooked={(x) => {
+                    setDone(x);
                     refresh();
+                    bookRef.current?.scrollIntoView({ block: 'start' });
                   }}
                   onConflict={refresh}
                 />
                 {mLink && (
-                  <a className={`${s.btnGhost} ${s.btnBlock}`} href={mLink} target="_blank" rel="noreferrer">
+                  <a className={`${b.quiet} ${b.ask}`} href={mLink} target="_blank" rel="noreferrer">
                     Ask on {chatLabel} instead
                   </a>
                 )}
-              </div>
+              </>
             )}
           </section>
+          <Credits cars={[car]} />
         </div>
       </main>
 
       {!done && (
-        <div className={`${s.bookBar} ${bookInView ? s.bookBarHidden : ''}`} aria-hidden={bookInView}>
-          <div>
-            <b>{valid && !problem ? peso(total) : peso(car.ratePerDay)}</b>
-            <span>{valid && !problem ? ` for ${days} day${days > 1 ? 's' : ''}` : ' a day'}</span>
-          </div>
-          <button type="button" className={s.btn} onClick={toBooking} tabIndex={bookInView ? -1 : 0}>
+        <div className={`${b.bar} ${bookInView ? b.barHidden : ''}`} aria-hidden={bookInView}>
+          <p>
+            <b>{problem ? peso(car.ratePerDay) : peso(total)}</b> {problem ? 'a day' : `for ${plural(days, 'day')}`}
+          </p>
+          <button type="button" className={s.cta} onClick={() => bookRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} tabIndex={bookInView ? -1 : 0}>
             {problem ? 'Pick dates' : 'Book this car'}
           </button>
         </div>
       )}
-
-      <Credits credits={car.model?.credit.source ? [car.model.credit] : []} />
     </div>
   );
 }

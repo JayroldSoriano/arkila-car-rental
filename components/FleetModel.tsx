@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { ResolvedModel } from '@/lib/fleetModels';
-import s from './fleet.module.css';
+import s from './showroom.module.css';
 
 /* <model-viewer>, created by hand so no JSX typings are needed. Shared by the fleet hero, the fleet
    carousel and the fleet car page. */
@@ -41,12 +41,14 @@ export function hexToLinear(hex: string): [number, number, number, number] | nul
   return [lin((n >> 16) & 255), lin((n >> 8) & 255), lin(n & 255), 1];
 }
 
-/** Body-type stand-ins have one "Paint" material that takes the car's own color. */
+/** Materials that hold the body color: ours in the stand-ins, the authors' own in the files where it is one material. */
+const PAINT_MATERIALS = new Set(['Paint', 'carpaint', 'carpaint_gold', 'carpaint_Second']);
+
 export function tintOnLoad(mv: ModelEl, model: ResolvedModel, color?: string) {
   const rgba = model.tint && color ? hexToLinear(color) : null;
   if (!rgba) return;
   mv.addEventListener('load', () => {
-    mv.model?.materials.find((m) => m.name === 'Paint')?.pbrMetallicRoughness.setBaseColorFactor(rgba);
+    for (const m of mv.model?.materials ?? []) if (PAINT_MATERIALS.has(m.name)) m.pbrMetallicRoughness.setBaseColorFactor(rgba);
   });
 }
 
@@ -62,20 +64,22 @@ export default function FleetModel({
   alt,
   eager,
   interactive,
+  onReady,
 }: {
   model: ResolvedModel;
   color?: string;
   alt: string;
   eager?: boolean;
   interactive?: boolean;
+  onReady?: () => void;
 }) {
+  const ready = useRef(onReady);
+  ready.current = onReady;
   const host = useRef<HTMLDivElement>(null);
-  const mvHost = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = host.current;
-    const slot = mvHost.current;
-    if (!el || !slot) return;
+    if (!el) return;
     const reduced = prefersReducedMotion();
 
     // Wide stages frame the car closer: model-viewer fits the car's footprint to the height.
@@ -106,55 +110,20 @@ export default function FleetModel({
     } else {
       set('disable-tap', '');
     }
-    mv.className = s.mv;
-    slot.appendChild(mv);
+        el.appendChild(mv);
     tintOnLoad(mv, model, color);
+    mv.addEventListener('load', () => ready.current?.());
 
     let alive = true;
     loadModelViewer().then(() => {
       if (alive) mv.src = model.src;
     });
 
-    // Size the turntable to the stage, and turn it with the car while the stage is on screen.
-    const fit = () => el.style.setProperty('--fit', `${Math.min(el.clientWidth, el.clientHeight * 1.5)}px`);
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-
-    let raf = 0;
-    let last = NaN;
-    const spin = () => {
-      const theta = mv.getCameraOrbit?.().theta ?? 0;
-      const deg = (((mv.turntableRotation ?? 0) - theta) * 180) / Math.PI;
-      if (Math.abs(deg - last) > 0.05) {
-        last = deg;
-        el.style.setProperty('--spin', `${deg.toFixed(2)}deg`);
-      }
-      raf = requestAnimationFrame(spin);
-    };
-    const io = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(raf);
-      if (e.isIntersecting) raf = requestAnimationFrame(spin);
-    });
-    io.observe(el);
-
     return () => {
       alive = false;
-      cancelAnimationFrame(raf);
-      io.disconnect();
-      ro.disconnect();
       mv.remove();
     };
   }, [model, color, alt, eager, interactive]);
 
-  return (
-    <div ref={host} className={s.stage}>
-      <span className={s.turntable} aria-hidden>
-        <i className={s.plate} />
-        <i className={s.ticks} />
-        <i className={s.index} />
-      </span>
-      <div ref={mvHost} className={s.mvSlot} />
-    </div>
-  );
+  return <div ref={host} className={s.model} />;
 }

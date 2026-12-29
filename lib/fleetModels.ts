@@ -34,6 +34,8 @@ interface FleetModel {
   /** Lowercase words that rule a match out (a Corolla Cross is not the sedan). */
   exclude: string[];
   file: string;
+  /** The body color is one material, so the car can take its own color. */
+  repaint?: boolean;
   credit: ModelCredit;
 }
 
@@ -74,6 +76,7 @@ export const FLEET_MODELS: FleetModel[] = [
     match: ['fortuner'],
     exclude: [],
     file: `${FLEET_DIR}/fortuner.glb`,
+    repaint: true,
     credit: { title: 'Toyota Fortuner 2021', author: 'Asadawut.Kaewma', source: 'https://sketchfab.com/3d-models/toyota-fortuner-2021-a70b997f11b7482e9affbf318a508f85', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   },
   {
@@ -81,6 +84,7 @@ export const FLEET_MODELS: FleetModel[] = [
     match: ['hilux'],
     exclude: [],
     file: `${FLEET_DIR}/hilux.glb`,
+    repaint: true,
     credit: { title: 'Toyota Hilux Revo Prerunner 2021', author: 'Asadawut.Kaewma', source: 'https://sketchfab.com/3d-models/toyota-hilux-revo-prerunner-2021-04ae6d8e07e84f55a9e1d7e3261be171', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   },
   {
@@ -102,6 +106,7 @@ export const FLEET_MODELS: FleetModel[] = [
     match: ['navara'],
     exclude: [],
     file: `${FLEET_DIR}/navara.glb`,
+    repaint: true,
     credit: { title: 'Nissan Navara 2021 Calibre E', author: 'Asadawut.Kaewma', source: 'https://sketchfab.com/3d-models/nissan-navara-2021-calibre-e-2a877fdf866b4dbb8b0aa4dd9ef2319d', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   },
   {
@@ -116,6 +121,7 @@ export const FLEET_MODELS: FleetModel[] = [
     match: ['terra'],
     exclude: [],
     file: `${FLEET_DIR}/terra.glb`,
+    repaint: true,
     credit: { title: 'Nissan Terra 2020', author: 'Asadawut.Kaewma', source: 'https://sketchfab.com/3d-models/nissan-terra-2020-46727bb6f4f84df5878bed50c58a70bf', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   },
 ];
@@ -175,7 +181,7 @@ export function resolveModel(
   const fleet = FLEET_MODELS.find(
     (m) => m.match.some((w) => name.includes(w)) && !m.exclude.some((w) => name.includes(w)),
   );
-  if (fleet) return { src: fleet.file, credit: fleet.credit, standIn: false, tint: false };
+  if (fleet) return { src: fleet.file, credit: fleet.credit, standIn: false, tint: !!fleet.repaint };
   const isSample = !model3dUrl || model3dIsSample || model3dUrl === SAMPLE_SRC;
   // An owner's own upload: no third-party credit to show.
   if (!isSample) return { src: model3dUrl, credit: NO_CREDIT, standIn: false, tint: false };

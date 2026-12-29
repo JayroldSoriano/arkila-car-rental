@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { readTenant } from '@/lib/store';
 import { toPublic } from '@/lib/tenant';
 import { portalBase } from '@/lib/portal';
+import { stageFleet } from '@/lib/showroom';
 import Portal from '@/components/Portal';
 import AccountPage from '@/components/AccountPage';
 
@@ -21,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const t = toPublic(db.tenant);
   return (
     <Portal color={t.brandColor ?? '#ff5a1f'}>
-      <AccountPage tenant={t} base={await portalBase(slug)} />
+      <AccountPage tenant={t} fleet={stageFleet(db.cars)} base={await portalBase(slug)} />
     </Portal>
   );
 }

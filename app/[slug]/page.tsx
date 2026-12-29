@@ -4,6 +4,7 @@ import { readTenant } from '@/lib/store';
 import { busyRanges } from '@/lib/availability';
 import { toPublic } from '@/lib/tenant';
 import { portalBase } from '@/lib/portal';
+import { stageFleet } from '@/lib/showroom';
 import Storefront from '@/components/Storefront';
 
 export const dynamic = 'force-dynamic';
@@ -25,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   return (
     <Storefront
       tenant={toPublic(db.tenant)}
-      cars={db.cars.filter((c) => c.active)}
+      cars={stageFleet(db.cars)}
       busy={busyRanges(db.bookings, db.tenant.bufferHours)}
       base={await portalBase(slug)}
     />

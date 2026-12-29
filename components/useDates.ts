@@ -31,7 +31,9 @@ export function useDates() {
     const next = pending.current;
     if (!next) return;
     pending.current = null;
-    const q = new URLSearchParams(next as unknown as Record<string, string>);
+    // Other parameters stay, such as the car picked on the landing page.
+    const q = new URLSearchParams(window.location.search);
+    for (const [k, v] of Object.entries(next)) q.set(k, v);
     window.history.replaceState(null, '', `${window.location.pathname}?${q}`);
   }, [sel]);
   const update = (patch: Partial<DateSel>) => {

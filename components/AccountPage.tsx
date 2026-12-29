@@ -5,7 +5,10 @@ import type { BookingStatus, PublicTenant } from '@/lib/types';
 import { missingFor } from '@/lib/requirements';
 import { fmtRange, peso } from '@/lib/time';
 import { AccountForm, RequirementsList, useRenter } from './Checkout';
-import s from './fleet.module.css';
+import type { StagedCar } from '@/lib/showroom';
+import { CarSwatch } from './carBits';
+import s from './showroom.module.css';
+import b from './booking.module.css';
 import ck from './checkout.module.css';
 
 interface MyBooking {
@@ -22,7 +25,7 @@ interface MyBooking {
 
 const STATUS: Record<BookingStatus, string> = { pending: 'Waiting for confirmation', confirmed: 'Confirmed', cancelled: 'Cancelled' };
 
-export default function AccountPage({ tenant, base }: { tenant: PublicTenant; base: string }) {
+export default function AccountPage({ tenant, fleet, base }: { tenant: PublicTenant; fleet: StagedCar[]; base: string }) {
   const { renter, setRenter, loaded, logout } = useRenter(tenant.slug);
   const [bookings, setBookings] = useState<MyBooking[]>([]);
   const [msg, setMsg] = useState('');
@@ -48,38 +51,79 @@ export default function AccountPage({ tenant, base }: { tenant: PublicTenant; ba
 
   return (
     <div className={s.root}>
-      <nav className={s.nav}>
-        <a href={`${base}/fleet`} className={s.navName}>
+      <header className={`${s.top} ${b.accountTop}`}>
+        <a href={base || '/'} className={s.brand}>
           {tenant.name}
         </a>
-        <a href={`${base}/fleet`} className={s.navGhost}>
-          See the cars
-        </a>
-      </nav>
-      <main className={s.account}>
+        <nav className={s.topLinks}>
+          <a href={base || '/'}>See the cars</a>
+          {renter && (
+            <button type="button" onClick={logout}>
+              Log out
+            </button>
+          )}
+        </nav>
+      </header>
+      <main className={b.account}>
         {!loaded ? (
-          <p className={s.small}>Loading…</p>
+          <p>Loading…</p>
         ) : !renter ? (
           <>
-            <p className={s.eyebrow}>Your account</p>
-            <h1 className={s.h2}>Rent faster next time</h1>
-            <p className={s.small}>Your documents stay saved with {tenant.name}, so you only upload them once.</p>
-            <div className={s.panel}>
+            <h1>Rent faster next time</h1>
+            <p>Your documents stay saved with {tenant.name}, so you only upload them once.</p>
+            <div className={b.card}>
               <AccountForm tenant={tenant} onIn={setRenter} />
             </div>
           </>
         ) : (
           <>
-            <p className={s.eyebrow}>Your account</p>
-            <h1 className={s.h2}>Hi, {renter.name.split(' ')[0]}</h1>
-            <p className={s.small}>
-              {renter.phone} · with {tenant.name}
+            <h1>Hi, {renter.name.split(' ')[0]}</h1>
+            <p>
+              {renter.phone}, renting with {tenant.name}
             </p>
 
+            <section className={b.card}>
+              <h2>My bookings</h2>
+              {bookings.length === 0 ? (
+                <p className={b.lead}>
+                  No bookings yet. <a href={base || '/'}>Pick a car</a>
+                </p>
+              ) : (
+                <ul className={b.trips}>
+                  {bookings.map((x) => {
+                    const car = fleet.find((c) => c.id === x.carId);
+                    return (
+                      <li key={x.id}>
+                        {car ? <CarSwatch pics={car.pics} backdrop={car.backdrop} /> : <span />}
+                        <div>
+                          <b>{x.carName}</b>
+                          <small>{fmtRange(x.start, x.end)}</small>
+                          <small>
+                            Ref {x.id}, {peso(x.total)}
+                            {x.withDriver ? ' with driver' : ''}
+                          </small>
+                        </div>
+                        <div className={b.tripSide}>
+                          <span className={b.state} data-state={x.status}>
+                            {STATUS[x.status]}
+                          </span>
+                          {x.contract && (
+                            <a href={`${base}/contract/${x.id}`} target="_blank" rel="noreferrer">
+                              Signed agreement
+                            </a>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+
             {(tenant.requirements?.length ?? 0) > 0 && (
-              <section className={s.panel}>
-                <h2 className={s.h3}>My documents</h2>
-                <p className={s.small}>
+              <section className={b.card}>
+                <h2>My documents</h2>
+                <p className={b.lead}>
                   {missing.length
                     ? `Still needed for self-drive: ${missing.map((m) => m.title).join(', ')}.`
                     : 'Everything is on file. Bring the originals at pickup.'}
@@ -87,53 +131,16 @@ export default function AccountPage({ tenant, base }: { tenant: PublicTenant; ba
                 <div className={ck.root}>
                   <RequirementsList tenant={tenant} renter={renter} withDriver={null} onSaved={setRenter} />
                 </div>
-                {msg && <p className={s.small}>{msg}</p>}
+                {msg && <p className={b.lead}>{msg}</p>}
                 {Object.keys(renter.docs).length > 0 && (
-                  <button type="button" className={s.btnGhost} onClick={wipe}>
-                    Delete my saved documents
-                  </button>
+                  <div className={b.actions}>
+                    <button type="button" className={b.quiet} onClick={wipe}>
+                      Delete my saved documents
+                    </button>
+                  </div>
                 )}
               </section>
             )}
-
-            <section className={s.panel}>
-              <h2 className={s.h3}>My bookings</h2>
-              {bookings.length === 0 ? (
-                <p className={s.small}>No bookings yet.</p>
-              ) : (
-                <ul className={s.myBookings}>
-                  {bookings.map((b) => (
-                    <li key={b.id}>
-                      <div>
-                        <b>{b.carName}</b>
-                        <span className={s.small}>{fmtRange(b.start, b.end)}</span>
-                        <span className={s.small}>
-                          Ref {b.id} · {peso(b.total)}
-                          {b.withDriver ? ' · with driver' : ''}
-                        </span>
-                      </div>
-                      <div className={s.myBookingSide}>
-                        <span className={`${s.pill} ${b.status === 'confirmed' ? s.pillOpen : s.pillSome}`}>{STATUS[b.status]}</span>
-                        {b.contract && (
-                          <a href={`${base}/contract/${b.id}`} target="_blank" rel="noreferrer">
-                            Signed agreement
-                          </a>
-                        )}
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <div className={s.ctaRow}>
-              <a className={s.btn} href={`${base}/fleet`}>
-                Rent again
-              </a>
-              <button type="button" className={s.btnGhost} onClick={logout}>
-                Log out
-              </button>
-            </div>
           </>
         )}
       </main>

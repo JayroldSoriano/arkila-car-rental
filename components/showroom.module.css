@@ -1,0 +1,884 @@
+/* The showroom: one car at a time in its own paint booth. The backdrop takes its color from the car's paint
+   and changes as the deck moves; everything you act on sits on the dark counter below it.
+   The same pieces (stage, counter, a car on its own backdrop) make up the booking page and the dashboard.
+   Type is Archivo at two widths: expanded for names and prices, normal for reading. */
+
+.root {
+  --ink: #131519;
+  --ink-2: #1c1f25;
+  --ink-3: #282c34;
+  --paper: #f1f0ec;
+  --paper-2: #b3b5b6;
+  --paper-3: #868a8f;
+  --rule: rgba(241, 240, 236, 0.12);
+  --rule-2: rgba(241, 240, 236, 0.24);
+  --ok: #7ddba1;
+  --bad: #ff9c8c;
+  --acc: var(--accent, #ff5a1f);
+  --on-acc: var(--on-accent, #fff);
+  --gut: clamp(16px, 3.4vw, 48px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--ink);
+  color: var(--paper);
+  color-scheme: dark;
+  font-family: var(--font, 'Archivo', system-ui, sans-serif);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.root a {
+  color: inherit;
+}
+.root :is(a, button, input, select, summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- stage ---------- */
+.stage {
+  --on: #fff;
+  --word: rgba(255, 255, 255, 0.17);
+  --chip: rgba(255, 255, 255, 0.16);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  max-height: 1100px;
+  background: var(--wall, #39505a);
+  color: var(--on);
+}
+.stage[data-tone='light'] {
+  --on: #15171b;
+  --word: rgba(255, 255, 255, 0.5);
+  --chip: rgba(20, 22, 26, 0.1);
+}
+/* Studio light: a pool behind the car, falling off to the edges and the floor. */
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, transparent 46%, rgba(10, 12, 16, 0.2)),
+    radial-gradient(75% 62% at 50% 34%, rgba(255, 255, 255, 0.2), transparent 70%);
+  pointer-events: none;
+}
+.top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px var(--gut) 0;
+}
+.brand {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 800;
+  font-stretch: 116%;
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.topLinks {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+.topLinks :is(a, button) {
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.topLinks :is(a, button):hover {
+  background: var(--chip);
+}
+.intro {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+  padding: 10px var(--gut) 0;
+}
+.intro h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+.chips button {
+  flex: none;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chip);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+.chips button[aria-pressed='true'] {
+  background: var(--on);
+  color: var(--wall);
+}
+
+/* ---------- deck ---------- */
+.deck {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 250px;
+  container-type: size;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+.deck:active {
+  cursor: grabbing;
+}
+.slot {
+  display: contents;
+}
+.word {
+  --size: min(calc(97cqw / (var(--len) * 0.69)), 62cqh);
+  position: absolute;
+  left: 50%;
+  top: calc(8cqh + var(--size) * 0.42);
+  transform: translate(-50%, -50%);
+  font-size: var(--size);
+  font-weight: 880;
+  font-stretch: 125%;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: var(--word);
+  transition: color 0.35s;
+  pointer-events: none;
+  will-change: transform;
+}
+.slide {
+  --w: min(104cqw, 164cqh, 1180px);
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  bottom: 1cqh;
+  width: var(--w);
+  aspect-ratio: 1200 / 631;
+  transform-origin: 50% 78%;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.slide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.slideGone img {
+  opacity: 0;
+}
+.root .slide:focus-visible {
+  outline-offset: -6px;
+  border-radius: 16px;
+}
+.arrow {
+  position: absolute;
+  z-index: 12;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-top: -26px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--chip);
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, opacity 0.2s;
+}
+.arrow:hover:not(:disabled) {
+  background: var(--on);
+  color: var(--wall);
+}
+.arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+.arrowPrev {
+  left: var(--gut);
+}
+.arrowNext {
+  right: var(--gut);
+}
+.arrow svg,
+.turn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.turn {
+  position: absolute;
+  z-index: 12;
+  left: var(--gut);
+  bottom: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--chip);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.turn:hover {
+  background: var(--on);
+  color: var(--wall);
+}
+.turn svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
+}
+.count {
+  position: absolute;
+  z-index: 12;
+  right: var(--gut);
+  bottom: 14px;
+  margin: 0;
+  line-height: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.live3d {
+  position: absolute;
+  z-index: 11;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.live3dOn {
+  opacity: 1;
+}
+
+.model,
+.model > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  --poster-color: transparent;
+  --progress-bar-color: var(--on);
+  --progress-bar-height: 2px;
+  outline: none;
+}
+
+/* ---------- a car on its own backdrop ---------- */
+.swatch {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 5 / 3;
+  border-radius: 12px;
+  background:
+    linear-gradient(to bottom, transparent 55%, rgba(10, 12, 16, 0.22)),
+    radial-gradient(90% 80% at 50% 38%, rgba(255, 255, 255, 0.22), transparent 72%),
+    var(--wall);
+}
+.swatch img {
+  position: absolute;
+  left: 5%;
+  bottom: 9%;
+  width: 90%;
+  height: auto;
+}
+
+/* ---------- counter: pick, dates, price ---------- */
+.counter {
+  position: relative;
+  z-index: 3;
+  background: var(--ink);
+  color: var(--paper);
+}
+.picker {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  padding: 12px var(--gut) 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.picker::-webkit-scrollbar {
+  display: none;
+}
+.pick {
+  flex: none;
+  width: 104px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper-2);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.pick:first-child {
+  margin-left: auto;
+}
+.pick:last-child {
+  margin-right: auto;
+}
+.pick .swatch {
+  aspect-ratio: 2 / 1;
+  border-radius: 10px;
+  box-shadow: 0 0 0 0 var(--paper);
+  transition: box-shadow 0.25s var(--ease);
+}
+.pickOn .swatch {
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--paper);
+}
+.pickName {
+  display: block;
+  margin-top: 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pickOn .pickName {
+  color: var(--paper);
+  font-weight: 700;
+}
+.pickBusy .swatch {
+  opacity: 0.38;
+}
+.pickBusy .pickName {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.root .pick:focus-visible {
+  outline: none;
+}
+.pick:focus-visible .swatch {
+  box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--acc);
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) auto minmax(0, 1.1fr);
+  align-items: start;
+  gap: 20px clamp(24px, 4vw, 64px);
+  padding: 14px var(--gut) 24px;
+}
+.who h2 {
+  margin: 0;
+  font-size: clamp(23px, 2.1vw, 31px);
+  font-weight: 800;
+  font-stretch: 114%;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.who p {
+  margin: 6px 0 0;
+  color: var(--paper-2);
+}
+.who .paint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-size: 13px;
+}
+.paint i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+.paint span {
+  color: var(--paper-3);
+}
+
+.whenBtn {
+  display: none;
+}
+.dates {
+  display: flex;
+  gap: 8px;
+}
+.dateField {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  border-radius: 12px;
+  background: var(--ink-2);
+  transition: background 0.2s;
+}
+.dateField:focus-within {
+  background: var(--ink-3);
+}
+.dateField label {
+  grid-column: 1 / -1;
+  padding: 9px 12px 0;
+  font-size: 12.5px;
+  color: var(--paper-2);
+}
+.dateField input,
+.dateField select {
+  min-width: 0;
+  min-height: 36px;
+  padding: 2px 4px 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.dateField select {
+  padding: 2px 8px 8px 4px;
+}
+.dateField option {
+  background: var(--ink-2);
+}
+.root .dateField :is(input, select):focus-visible {
+  outline-offset: -3px;
+}
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 34px;
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bad);
+}
+.status[data-ok='true'] {
+  color: var(--ok);
+}
+.status button {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink-3);
+  color: var(--paper);
+  font: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.status button:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.buy {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 24px;
+}
+.buy p {
+  margin: 0;
+  text-align: right;
+  color: var(--paper-2);
+}
+.buy b {
+  font-size: 25px;
+  font-weight: 800;
+  font-stretch: 114%;
+  letter-spacing: -0.03em;
+  color: var(--paper);
+  font-variant-numeric: tabular-nums;
+}
+.buy span {
+  display: block;
+  font-size: 14px;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  min-height: 54px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--acc);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 750;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+.root .cta {
+  color: var(--on-acc);
+}
+.cta:hover {
+  filter: brightness(1.1);
+}
+
+.empty {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 40px var(--gut);
+  text-align: center;
+  font-size: 18px;
+}
+.empty p {
+  margin: 0;
+  max-width: 34ch;
+}
+.empty .dates {
+  color: var(--paper);
+  text-align: left;
+}
+
+/* ---------- all cars ---------- */
+.all {
+  padding: clamp(40px, 7vh, 80px) var(--gut);
+}
+.all h2 {
+  margin: 0 0 22px;
+  font-size: clamp(24px, 2.6vw, 36px);
+  font-weight: 800;
+  font-stretch: 114%;
+  letter-spacing: -0.03em;
+}
+.all ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 30px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.all a {
+  position: relative;
+  display: block;
+  text-decoration: none;
+}
+.all .swatch {
+  margin-bottom: 12px;
+}
+.all .swatch img {
+  transition: transform 0.5s var(--ease);
+}
+.all a:hover .swatch img {
+  transform: translateX(-3%);
+}
+.allName {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.allMeta {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--paper-2);
+}
+.allPrice {
+  display: block;
+  margin-top: 6px;
+  color: var(--paper-2);
+}
+.allPrice b {
+  color: var(--paper);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.allBusy {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bad);
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+/* ---------- foot ---------- */
+.foot {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 28px;
+  padding: 36px var(--gut) 48px;
+  border-top: 1px solid var(--rule);
+  color: var(--paper-2);
+}
+.foot p {
+  margin: 0;
+}
+.footName {
+  font-size: 18px;
+  font-weight: 800;
+  font-stretch: 116%;
+  color: var(--paper);
+}
+.footLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 8px;
+}
+.footLinks a {
+  padding: 11px 18px;
+  border-radius: 12px;
+  background: var(--ink-3);
+  color: var(--paper);
+  font-weight: 650;
+  text-decoration: none;
+}
+.footLinks a:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+.credits {
+  grid-column: 1 / -1;
+  font-size: 12.5px;
+  color: var(--paper-3);
+}
+.credits h2 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--paper-2);
+}
+.credits ul {
+  margin: 0 0 8px;
+  padding: 0;
+  columns: 2 380px;
+  column-gap: 32px;
+  list-style: none;
+}
+.credits li {
+  break-inside: avoid;
+  margin-bottom: 3px;
+}
+.credits p {
+  margin: 0 0 14px;
+}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1080px) {
+  .detail {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .buy {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+  .buy p {
+    text-align: left;
+  }
+}
+@media (max-width: 760px) {
+  .stage {
+    max-height: none;
+  }
+  .top {
+    padding-top: 10px;
+  }
+  .topLinks {
+    margin-right: -10px;
+    gap: 0;
+  }
+  .topLinks :is(a, button) {
+    padding: 9px 10px;
+  }
+  .intro {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 2px;
+  }
+  .intro h1 {
+    font-size: 15px;
+  }
+  .chips {
+    margin: 0 calc(var(--gut) * -1);
+    padding: 0 var(--gut);
+  }
+  .deck {
+    min-height: 230px;
+  }
+  .slide {
+    --w: min(112cqw, 170cqh);
+    bottom: 5cqh;
+  }
+  .arrow {
+    display: none;
+  }
+  .turn,
+  .count {
+    bottom: 6px;
+  }
+  .turn {
+    min-height: 36px;
+    padding: 6px 14px 6px 10px;
+    font-size: 13px;
+  }
+  .count {
+    line-height: 36px;
+    font-size: 13px;
+  }
+  .picker {
+    padding-top: 10px;
+  }
+  .pick {
+    width: 84px;
+    font-size: 12.5px;
+  }
+  .detail {
+    display: block;
+    padding: 8px var(--gut) 0;
+  }
+  .who h2 {
+    font-size: 22px;
+  }
+  .who p {
+    margin-top: 3px;
+    font-size: 14px;
+  }
+  .when {
+    margin-top: 10px;
+  }
+  .whenBtn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--ink-2);
+    color: var(--paper);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .whenBtn b {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .when .dates {
+    display: none;
+    flex-direction: column;
+    margin-top: 8px;
+  }
+  .when[data-open='true'] .dates {
+    display: flex;
+  }
+  .dateField {
+    grid-template-columns: 1fr auto;
+  }
+  .dateField input,
+  .dateField select {
+    min-height: 40px;
+    font-size: 16px;
+  }
+  .status {
+    margin-top: 4px;
+  }
+  .buy {
+    position: sticky;
+    bottom: 0;
+    margin: 2px calc(var(--gut) * -1) 0;
+    padding: 10px var(--gut) calc(12px + env(safe-area-inset-bottom));
+    background: var(--ink);
+  }
+  .buy b {
+    font-size: 21px;
+  }
+  .buy span {
+    font-size: 13px;
+  }
+  .cta {
+    min-height: 50px;
+    padding: 10px 22px;
+  }
+  .all ul {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 12px;
+  }
+  .allName {
+    font-size: 15px;
+  }
+  .allMeta {
+    font-size: 13px;
+  }
+  .foot {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root * {
+    transition: none !important;
+  }
+}
