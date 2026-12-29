@@ -77,7 +77,7 @@ export function Credits({ cars }: { cars: FleetCar[] }) {
               </li>
             ))}
           </ul>
-          <p>Car makers’ names and badges belong to their owners. Pictures are for illustration only.
+          <p>Car makers’ names and badges belong to their owners. The models were cleaned up and made smaller for the web. Pictures are for illustration only.
             {credits.some((c) => c.license.includes('SA')) && ' Pictures made from a CC BY-SA model are shared under that same license.'}
           </p>
         </>
