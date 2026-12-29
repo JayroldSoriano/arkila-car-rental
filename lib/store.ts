@@ -2,7 +2,7 @@ import 'server-only';
 import { BlobNotFoundError, BlobPreconditionFailedError, get, head, list, put } from '@vercel/blob';
 import { promises as fs } from 'fs';
 import type { TenantDb } from './types';
-import { seedDemoTenant } from './seed';
+import { newDemoCars, seedDemoTenant } from './seed';
 import { DEMO_SLUGS } from './tenant';
 
 /**
@@ -76,6 +76,25 @@ async function writeLocal(slug: string, db: TenantDb) {
   await fs.writeFile(localFile(slug), JSON.stringify(db));
 }
 
+/* ---------- Demo cars added later ---------- */
+
+/** Adds the demo's newer sample cars to a document just read, and returns how each one started out. */
+function addDemoCars(db: TenantDb): Map<string, string> {
+  const added = newDemoCars(db);
+  db.cars.push(...added);
+  return new Map(added.map((c) => [c.id, JSON.stringify(c)]));
+}
+
+/**
+ * The document to save. An added car is only saved once it matters: when it has a booking, so no booking
+ * ever points at a car the document lacks, or when the owner edited it.
+ */
+function toSave(db: TenantDb, added: Map<string, string>): TenantDb {
+  if (!added.size) return db;
+  const booked = new Set(db.bookings.map((b) => b.carId));
+  return { ...db, cars: db.cars.filter((c) => booked.has(c.id) || added.get(c.id) !== JSON.stringify(c)) };
+}
+
 /* ---------- Public API ---------- */
 
 /** Create a tenant document. Fails with 409 if the address is taken (atomic). */
@@ -100,7 +119,10 @@ export async function createTenantDoc(db: TenantDb): Promise<void> {
 /** Load one tenant's data. Demo tenants are seeded on first use. */
 export async function readTenant(slug: string): Promise<TenantDb | null> {
   const found = hasBlob() ? (await readBlob(pathOf(slug)))?.db ?? null : await readLocal(slug);
-  if (found) return found;
+  if (found) {
+    addDemoCars(found);
+    return found;
+  }
   if (!(DEMO_SLUGS as readonly string[]).includes(slug)) return null;
   const seeded = seedDemoTenant(slug)!;
   try {
@@ -118,8 +140,9 @@ export async function mutateTenant<T>(slug: string, fn: (db: TenantDb) => T | Pr
     if (!(await readTenant(slug))) throw new AppError(404, 'Portal not found');
     return withLocalLock(async () => {
       const db = (await readLocal(slug))!;
+      const added = addDemoCars(db);
       const out = await fn(db);
-      await writeLocal(slug, db);
+      await writeLocal(slug, toSave(db, added));
       return out;
     });
   }
@@ -128,9 +151,10 @@ export async function mutateTenant<T>(slug: string, fn: (db: TenantDb) => T | Pr
   for (let attempt = 0; attempt < 14; attempt++) {
     const current = await readBlob(pathOf(slug));
     if (!current) throw new AppError(404, 'Portal not found');
+    const added = addDemoCars(current.db);
     const out = await fn(current.db); // may throw AppError (e.g. conflict) → nothing is written
     try {
-      await writeBlob(pathOf(slug), current.db, current.etag);
+      await writeBlob(pathOf(slug), toSave(current.db, added), current.etag);
       return out;
     } catch (e) {
       console.warn(`[store] ${slug} write attempt ${attempt + 1} failed:`, e instanceof Error ? e.message : e);

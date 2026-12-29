@@ -55,7 +55,7 @@ export default function Landing() {
           <p className="small muted mt8">Two separate fictional businesses. Each link shows only that business's fleet. Admin PIN for both demos: 1234.</p>
           <div className="grid2 mt16">
             <div className="card pad" style={{ boxShadow: 'none' }}>
-              <div className="row"><span className="logo" style={{ background: '#ff5a1f' }}>SC</span><div><div className="bold">Sakay Car Rentals</div><div className="tiny muted">Parañaque · 6 cars</div></div></div>
+              <div className="row"><span className="logo" style={{ background: '#ff5a1f' }}>SC</span><div><div className="bold">Sakay Car Rentals</div><div className="tiny muted">Parañaque · 14 cars</div></div></div>
               <div className="row wraps mt12"><Link className="btn sm" href="/sakay-rentals">Renter portal</Link><Link className="btn sm ghost" href="/sakay-rentals/admin">Admin</Link></div>
             </div>
             <div className="card pad" style={{ boxShadow: 'none' }}>

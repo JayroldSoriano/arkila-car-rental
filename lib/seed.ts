@@ -89,6 +89,15 @@ function buildBookings(specs: BookingSpec[], cars: Car[], now: string): Booking[
   });
 }
 
+/**
+ * Sample cars added to the Sakay demo after its document was first saved. The store shows them on top of
+ * that document, so the demo keeps its bookings and nobody has to reset it.
+ */
+export function newDemoCars(db: TenantDb): Car[] {
+  if (db.tenant.slug !== 'sakay-rentals' || !db.tenant.isDemo) return [];
+  return SAKAY_CARS.filter((c) => !db.cars.some((x) => x.id === c.id)).map((c) => mkCar(c, db.tenant.createdAt));
+}
+
 /** Sample fleet a new tenant can start from (no bookings). */
 export function sampleFleet(): Car[] {
   const now = new Date().toISOString();
