@@ -280,9 +280,12 @@
   font-weight: 650;
   cursor: pointer;
 }
-.turn:hover {
+.turn:hover:not(:disabled) {
   background: var(--on);
   color: var(--wall);
+}
+.turn:disabled {
+  cursor: default;
 }
 .turn svg {
   width: 18px;

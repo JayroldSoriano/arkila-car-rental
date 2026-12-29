@@ -6,7 +6,7 @@ import { css, type StagedCar } from '@/lib/showroom';
 import { dayStatus } from '@/lib/availability';
 import { addDays, fmtDate, fmtRange, fmtTime, manilaToday, rentalDays, weekdayShort } from '@/lib/time';
 import { nextOpenDates, tripProblem } from '@/lib/trip';
-import FleetModel from './FleetModel';
+import FleetModel, { label3d, type Fail3d } from './FleetModel';
 import MonthCalendar from './MonthCalendar';
 import Checkout, { type Booked } from './Checkout';
 import { CarSwatch, Credits, modelWord, peso, plural, specLine, wordEms } from './carBits';
@@ -44,6 +44,7 @@ export default function FleetCarPage({
   const [done, setDone] = useState<Booked | null>(null);
   const [in3d, setIn3d] = useState(false);
   const [ready3d, setReady3d] = useState(false);
+  const [fail3d, setFail3d] = useState<Fail3d | null>(null);
 
   const issue = tripProblem(busy, start, end, tenant.bufferHours);
   const problem =
@@ -140,22 +141,35 @@ export default function FleetCarPage({
             </div>
             {in3d && car.model && (
               <div className={`${s.live3d} ${ready3d ? s.live3dOn : ''}`}>
-                <FleetModel model={car.model} color={car.color} alt={`${car.name} in 3D`} eager interactive onReady={() => setReady3d(true)} />
+                <FleetModel
+                  model={car.model}
+                  color={car.color}
+                  alt={`${car.name} in 3D`}
+                  eager
+                  interactive
+                  onReady={() => setReady3d(true)}
+                  onFail={(why) => {
+                    setIn3d(false);
+                    setFail3d(why);
+                  }}
+                />
               </div>
             )}
             {car.model && !car.model.standIn && (
               <button
                 type="button"
                 className={s.turn}
+                disabled={fail3d === 'browser'}
                 onClick={() => {
                   setReady3d(false);
+                  setFail3d(null);
                   setIn3d(!in3d);
                 }}
               >
                 <svg viewBox="0 0 24 24" aria-hidden>
                   <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9" />
                 </svg>
-                {in3d ? (ready3d ? 'Close 3D' : 'Loading 3D…') : 'Turn it in 3D'}
+                {label3d(in3d, ready3d, fail3d)}
               </button>
             )}
           </div>
