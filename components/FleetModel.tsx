@@ -53,10 +53,8 @@ export function tintOnLoad(mv: ModelEl, model: ResolvedModel, color?: string) {
 }
 
 /**
- * A car standing on a showroom turntable. The plate under it turns with the car: its angle is read
- * from the viewer every frame while it is on screen, so it also follows a renter's drag.
- * `interactive` adds drag-to-turn (the car page); without it the viewer ignores the pointer, so the
- * carousel can use drags for swiping.
+ * The car in 3D, standing on whatever backdrop the page gives it. `interactive` adds drag-to-turn;
+ * without it the viewer ignores the pointer.
  */
 export default function FleetModel({
   model,
@@ -110,7 +108,7 @@ export default function FleetModel({
     } else {
       set('disable-tap', '');
     }
-        el.appendChild(mv);
+    el.appendChild(mv);
     tintOnLoad(mv, model, color);
     mv.addEventListener('load', () => ready.current?.());
 
