@@ -36,6 +36,8 @@ interface FleetModel {
   file: string;
   /** The body color is one material, so the car can take its own color. */
   repaint?: boolean;
+  /** The color of a car that can't be repainted, as a name from PAINTS in lib/showroom.ts. */
+  painted?: 'silver' | 'red' | 'black';
   credit: ModelCredit;
 }
 
@@ -55,6 +57,7 @@ export const FLEET_MODELS: FleetModel[] = [
     match: ['camry'],
     exclude: [],
     file: `${FLEET_DIR}/camry.glb`,
+    painted: 'silver',
     credit: { title: 'Toyota Camry 2020', author: 'ItsDiyor', source: 'https://sketchfab.com/3d-models/toyota-camry-2020-236a5a6e2fa6420fbdf641f4800cd544', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   },
   {
@@ -62,6 +65,7 @@ export const FLEET_MODELS: FleetModel[] = [
     match: ['civic'],
     exclude: [],
     file: `${FLEET_DIR}/civic.glb`,
+    painted: 'silver',
     credit: { title: 'Honda Civic', author: 'ItsDiyor', source: 'https://sketchfab.com/3d-models/honda-civic-81317a396a1947d48fa17d1c1cb20108', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   },
   {
@@ -69,6 +73,7 @@ export const FLEET_MODELS: FleetModel[] = [
     match: ['corolla', 'altis'],
     exclude: ['cross'],
     file: `${FLEET_DIR}/corolla.glb`,
+    painted: 'red',
     credit: { title: 'Toyota Corolla E170 2017', author: 'Blender Boy', source: 'https://sketchfab.com/3d-models/toyota-corolla-e170-2017-d87af59849814c5cb35a0c233f2c2f19', license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' },
   },
   {
@@ -92,6 +97,7 @@ export const FLEET_MODELS: FleetModel[] = [
     match: ['innova'],
     exclude: [],
     file: `${FLEET_DIR}/innova.glb`,
+    painted: 'black',
     credit: { title: 'Toyota Kijang Innova Zenix 2023', author: '3dShowroom', source: 'https://sketchfab.com/3d-models/toyota-kijang-innova-zenix-2023-highpoly-c8e1bbc9292b4e198dba839c32f02fa9', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   },
   {
@@ -99,6 +105,7 @@ export const FLEET_MODELS: FleetModel[] = [
     match: ['mirage'],
     exclude: ['g4'],
     file: `${FLEET_DIR}/mirage.glb`,
+    painted: 'black',
     credit: { title: '2025 Mitsubishi Mirage Noir', author: 'twr422', source: 'https://sketchfab.com/3d-models/2025-mitsubishi-mirage-noir-6133cd4c06f447cea6ef93e4dd23152f', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   },
   {
@@ -114,6 +121,7 @@ export const FLEET_MODELS: FleetModel[] = [
     match: ['outlander'],
     exclude: [],
     file: `${FLEET_DIR}/outlander.glb`,
+    painted: 'black',
     credit: { title: '2026 Mitsubishi Outlander ES', author: 'twr422', source: 'https://sketchfab.com/3d-models/2026-mitsubishi-outlander-es-6347047d7187409aa85df73559f5298e', license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' },
   },
   {

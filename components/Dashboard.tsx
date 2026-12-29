@@ -226,7 +226,7 @@ export default function Dashboard({ slug, base, tenantName, brandColor, isDemo }
           </main>
 
           {/* On the calendar the button sits beside the car in front. */}
-          {!onDeck && <button className="btn primary fab" onClick={() => setBlockDraft({})}>Log booking</button>}
+          {tab === 'bookings' && <button className="btn primary fab" onClick={() => setBlockDraft({})}>Log booking</button>}
 
           {blockDraft && (
             <BlockSheet

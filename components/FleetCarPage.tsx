@@ -178,7 +178,7 @@ export default function FleetCarPage({
             <p className={s.paint}>
               <i style={{ background: car.color }} />
               {car.colorName}
-              {car.model?.standIn && <span>The picture shows this body type, not the exact car</span>}
+              {car.picNote && <span>{car.picNote}</span>}
             </p>
             {car.features.length > 0 && <p className={b.features}>{car.features.join(', ')}</p>}
             <p className={b.rate}>

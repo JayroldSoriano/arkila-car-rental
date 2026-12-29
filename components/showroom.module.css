@@ -779,6 +779,8 @@
     font-size: 15px;
   }
   .chips {
+    max-width: none;
+    align-self: stretch;
     margin: 0 calc(var(--gut) * -1);
     padding: 0 var(--gut);
   }

@@ -52,7 +52,7 @@ export function Deck({
   const last = cars.length - 1;
 
   const width = () => root.current?.clientWidth ?? 1;
-  const step = () => width() * (width() < 760 ? 0.76 : 0.56);
+  const step = () => width() * (width() < 760 ? 0.69 : 0.56);
 
   const paint = useCallback(() => {
     const el = root.current;

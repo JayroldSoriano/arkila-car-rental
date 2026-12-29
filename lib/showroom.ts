@@ -93,9 +93,19 @@ export interface CarPictures {
   side: string;
 }
 
+const realModel = (carName: string) => {
+  const name = carName.toLowerCase();
+  return FLEET_MODELS.find((m) => m.match.some((w) => name.includes(w)) && !m.exclude.some((w) => name.includes(w)));
+};
+
+/** The color in the picture, when that model only comes in one and it isn't the car's own ("black"). */
+export function picturedIn(car: { name: string; color?: string | null }): string | null {
+  const painted = realModel(car.name)?.painted;
+  return painted && painted !== nearestPaint(car.color ?? '') ? painted : null;
+}
+
 export function picturesFor(car: { name: string; type?: string | null; color?: string | null }): CarPictures {
-  const name = car.name.toLowerCase();
-  const real = FLEET_MODELS.find((m) => m.match.some((w) => name.includes(w)) && !m.exclude.some((w) => name.includes(w)));
+  const real = realModel(car.name);
   const key = real?.key ?? bodyTypeFor(car.name, car.type ?? '');
   const paint = !real || real.repaint ? `-${nearestPaint(car.color ?? '')}` : '';
   return { hero: `${DIR}/${key}-hero${paint}.webp`, side: `${DIR}/${key}-side${paint}.webp` };
@@ -137,12 +147,14 @@ function lchBackdrop(hex: string, n: number): Lch {
 }
 
 /** Backdrops for a whole fleet in display order, so neutral cars next to each other never share one. */
-export function backdropsFor(cars: { color?: string | null }[]): Backdrop[] {
+export function backdropsFor(cars: { name: string; color?: string | null }[]): Backdrop[] {
   let dark = 0;
   let light = 0;
   return cars.map((c) => {
-    const p = toLch(c.color ?? '');
-    const lch = lchBackdrop(c.color ?? '', p.l < 0.55 ? dark++ : light++);
+    const other = picturedIn(c);
+    const hex = other ? PAINTS[other] : c.color ?? '';
+    const p = toLch(hex);
+    const lch = lchBackdrop(hex, p.l < 0.55 ? dark++ : light++);
     return { wall: toRgb(lch), light: lch.l > 0.6 };
   });
 }
@@ -154,6 +166,14 @@ export const css = ([r, g, b]: Rgb) => `rgb(${r} ${g} ${b})`;
 export interface StagedCar extends FleetCar {
   pics: CarPictures;
   backdrop: Backdrop;
+  /** What the picture gets wrong about the car, in words for the renter. */
+  picNote: string | null;
+}
+
+function picNote(c: FleetCar): string | null {
+  if (c.model?.standIn) return 'The picture shows this body type, not the exact car';
+  const other = picturedIn(c);
+  return other && `The picture shows a ${other} one`;
 }
 
 /**
@@ -169,5 +189,5 @@ export function stageFleet(cars: Car[]): StagedCar[] {
     .sort((a, b) => rank(a.c) - rank(b.c) || a.i - b.i)
     .map((x) => x.c);
   const drops = backdropsFor(ordered);
-  return ordered.map((c, i) => ({ ...c, pics: picturesFor(c), backdrop: drops[i] }));
+  return ordered.map((c, i) => ({ ...c, pics: picturesFor(c), backdrop: drops[i], picNote: picNote(c) }));
 }
