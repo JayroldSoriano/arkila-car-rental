@@ -1,26 +1,31 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { Booking, BookingSource, Car, GoogleStatus, PublicRenter, PublicTenant, SyncIssue } from '@/lib/types';
 import { isActive, rangesOverlap } from '@/lib/availability';
 import { DAY, addDays, dateOf, dayStartMs, fmtDate, fmtRange, fmtTime, manilaToday, peso, timeOf, toIso, weekdayShort } from '@/lib/time';
-import TopBar from '@/components/TopBar';
-import CarArt from '@/components/CarArt';
+import { backdropsFor, css, picturesFor, stageFleet, type Backdrop, type StagedCar } from '@/lib/showroom';
 import { TIMES } from '@/components/useDates';
-import Portal from '@/components/Portal';
+import Portal, { onColor } from '@/components/Portal';
+import { Deck, Picker } from '@/components/Deck';
+import { CarSwatch, modelWord, plural, specLine } from '@/components/carBits';
 import { BookingRenter, RequirementsTab } from '@/components/OwnerRequirements';
+import s from './showroom.module.css';
+import d from './dashboard.module.css';
 
 interface State { tenant: PublicTenant; cars: Car[]; bookings: Booking[]; google: GoogleStatus; syncIssues: SyncIssue[]; renters: PublicRenter[] }
 type Tab = 'calendar' | 'requests' | 'fleet' | 'requirements' | 'share' | 'business';
 interface Ctx { slug: string; base: string; isDemo: boolean; P: string }
+/** The fleet as the showroom stages it: listed cars in showroom order, then hidden ones. */
+interface Staged { listed: StagedCar[]; hidden: StagedCar[]; get: (id: string) => StagedCar | undefined }
 
 export const SRC: Record<BookingSource, { label: string; color: string }> = {
   web: { label: 'Booking page', color: 'var(--src-web)' },
   messenger: { label: 'Messenger', color: 'var(--src-messenger)' },
-  'walk-in': { label: 'Walk-in', color: 'var(--src-walk-in)' },
+  'walk-in': { label: 'Walk-in', color: 'var(--src-walkin)' },
   phone: { label: 'Phone / SMS', color: 'var(--src-phone)' },
-  maintenance: { label: 'Maintenance', color: 'var(--src-maintenance)' },
+  maintenance: { label: 'Maintenance', color: 'var(--src-maint)' },
   google: { label: 'Google Calendar', color: '#0b8043' },
 };
 
@@ -39,6 +44,36 @@ async function api<T = unknown>(url: string, method = 'GET', body?: unknown): Pr
   return { ok: r.ok, status: r.status, data };
 }
 
+function stage(cars: Car[]): Staged {
+  const listed = stageFleet(cars);
+  const hidden = stageFleet(cars.filter((c) => !c.active).map((c) => ({ ...c, active: true })));
+  const byId = new Map([...listed, ...hidden].map((c) => [c.id, c]));
+  return { listed, hidden, get: (id) => byId.get(id) };
+}
+
+/** What a car is doing right now, and what comes next for it. */
+function carNow(bookings: Booking[], carId: string) {
+  const now = Date.now();
+  const mine = bookings.filter((b) => b.carId === carId && isActive(b) && Date.parse(b.end) > now).sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  const current = mine.find((b) => Date.parse(b.start) <= now);
+  return { current, mine };
+}
+
+const shortDay = (iso: string) => {
+  const day = dateOf(iso);
+  const today = manilaToday();
+  return day === today ? fmtTime(timeOf(iso)) : day < addDays(today, 6) ? weekdayShort(day) : fmtDate(day);
+};
+
+const TABS: [Tab, string][] = [
+  ['calendar', 'Calendar'],
+  ['requests', 'Bookings'],
+  ['fleet', 'Fleet'],
+  ['requirements', 'Requirements'],
+  ['share', 'Share and sync'],
+  ['business', 'Business'],
+];
+
 export default function Dashboard({ slug, base, tenantName, brandColor, isDemo }: { slug: string; base: string; tenantName: string; brandColor: string; isDemo: boolean }) {
   const P = `/api/t/${slug}/owner`;
   const cx: Ctx = { slug, base, isDemo, P };
@@ -49,6 +84,10 @@ export default function Dashboard({ slug, base, tenantName, brandColor, isDemo }
   const [blockDraft, setBlockDraft] = useState<Partial<BlockForm> | null>(null);
   const [openBooking, setOpenBooking] = useState<Booking | null>(null);
   const [editCar, setEditCar] = useState<Car | 'new' | null>(null);
+  const [front, setFront] = useState('');
+  // Polling brings a new list every time; the deck only restarts when a car really changed.
+  const carsKey = JSON.stringify(state?.cars ?? []);
+  const fleet = useMemo(() => stage(JSON.parse(carsKey) as Car[]), [carsKey]);
 
   const load = useCallback(async () => {
     const r = await api<State>(`${P}/state`);
@@ -73,7 +112,7 @@ export default function Dashboard({ slug, base, tenantName, brandColor, isDemo }
   }, [auth, load]);
   useEffect(() => { if (toast) { const t = setTimeout(() => setToast(''), 3500); return () => clearTimeout(t); } }, [toast]);
 
-  if (auth === 'loading') return <div className="wrap mt32 muted">Loading…</div>;
+  if (auth === 'loading') return <div className={s.root}><p className={d.wait}>Loading…</p></div>;
   if (auth === 'out') return <Login cx={cx} tenantName={tenantName} brandColor={brandColor} onIn={load} />;
   if (!state) return null;
 
@@ -87,170 +126,288 @@ export default function Dashboard({ slug, base, tenantName, brandColor, isDemo }
     load();
   };
 
+  const index = Math.max(0, fleet.listed.findIndex((c) => c.id === front));
+  const car = fleet.listed[index] as StagedCar | undefined;
+  const raw = (id: string) => state.cars.find((c) => c.id === id) ?? null;
+  const onDeck = tab === 'calendar' && !!car;
+  // While the deck is up it moves the backdrop itself, so the style only sets where it starts.
+  const wall = (onDeck ? fleet.listed[0] : car)?.backdrop.wall;
+  const shareAlert = state.syncIssues.length > 0 || !!state.google.lastError;
+  const pick = (id: string) => {
+    setFront(id);
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+
   return (
     <Portal color={state.tenant.brandColor}>
-    <div className="dash">
-      <TopBar
-        title={state.tenant.name}
-        href={`${base}/admin`}
-        color={state.tenant.brandColor}
-        right={
-          <>
-            <Link className="btn sm" href={base || '/'} target="_blank">View portal ↗</Link>
-            <button className="btn sm ghost" onClick={async () => { await api(`${P}/logout`, 'POST'); setAuth('out'); }}>Log out</button>
-          </>
-        }
-      />
-      <main className="wrap mt16">
-        <Stats state={state} />
-        <div className="tabsbar mt16">
-          <button className={tab === 'calendar' ? 'on' : ''} onClick={() => setTab('calendar')}>Calendar</button>
-          <button className={tab === 'requests' ? 'on' : ''} onClick={() => setTab('requests')}>Bookings {pending.length > 0 && <span className="count">{pending.length}</span>}</button>
-          <button className={tab === 'fleet' ? 'on' : ''} onClick={() => setTab('fleet')}>Fleet</button>
-          <button className={tab === 'requirements' ? 'on' : ''} onClick={() => setTab('requirements')}>Requirements</button>
-          <button className={tab === 'share' ? 'on' : ''} onClick={() => setTab('share')}>Share & sync {(state.syncIssues.length > 0 || state.google.lastError) && <span className="count">!</span>}</button>
-          <button className={tab === 'business' ? 'on' : ''} onClick={() => setTab('business')}>Business</button>
-        </div>
-        <div className="mt16">
-          {tab === 'calendar' && <Timeline state={state} onCell={(carId, date) => setBlockDraft({ carId, from: date, to: addDays(date, 1) })} onBooking={setOpenBooking} />}
-          {tab === 'requests' && <Bookings state={state} onOpen={setOpenBooking} onStatus={setStatus} />}
-          {tab === 'fleet' && <Fleet state={state} onEdit={setEditCar} onToggle={async (c) => { await api(`${P}/cars/${c.id}`, 'PATCH', { active: !c.active }); load(); }} />}
-          {tab === 'requirements' && <RequirementsTab P={P} api={api} tenant={state.tenant} renters={state.renters} onSaved={(m) => { setToast(m); load(); }} />}
-          {tab === 'share' && <><GoogleCard cx={cx} state={state} onToast={setToast} onChanged={load} /><div className="mt16" /><Share cx={cx} state={state} onReset={async () => { await api(`${P}/reset`, 'POST'); setToast('Demo data reset'); load(); }} /></>}
-          {tab === 'business' && <Business cx={cx} state={state} onSaved={(m) => { setToast(m); load(); }} />}
-        </div>
-      </main>
+      <div className={`${s.root} ${d.page}`}>
+        <section
+          className={`${s.stage} ${d.stage}`}
+          data-tone={car?.backdrop.light ? 'light' : 'dark'}
+          data-compact={!onDeck}
+          style={wall ? ({ '--wall': css(wall) } as CSSProperties) : undefined}
+        >
+          <header className={s.top}>
+            <Link href={`${base}/admin`} className={s.brand}>{state.tenant.name}</Link>
+            <nav className={s.topLinks}>
+              <Link href={base || '/'} target="_blank">View portal</Link>
+              <button type="button" onClick={async () => { await api(`${P}/logout`, 'POST'); setAuth('out'); }}>Log out</button>
+            </nav>
+          </header>
 
-      <button className="btn primary fab" onClick={() => setBlockDraft({})}>+ Log booking</button>
+          <div className={s.intro}>
+            <h1>Owner dashboard</h1>
+            <div className={`${s.chips} ${d.tabs}`} role="group" aria-label="Sections">
+              {TABS.map(([k, label]) => (
+                <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>
+                  {label}
+                  {k === 'requests' && pending.length > 0 && <span className={d.n}>{pending.length}</span>}
+                  {k === 'share' && shareAlert && <span className={d.n} aria-label="needs attention">!</span>}
+                </button>
+              ))}
+            </div>
+          </div>
 
-      {blockDraft && (
-        <BlockSheet
-          cx={cx}
-          state={state}
-          draft={blockDraft}
-          onClose={() => setBlockDraft(null)}
-          onSaved={(b) => { setBlockDraft(null); setToast(`Saved ${b.id} · ${SRC[b.source].label}. Booking page updated.`); load(); }}
-        />
-      )}
-      {openBooking && <BookingSheet cx={cx} state={state} booking={openBooking} onClose={() => setOpenBooking(null)} onStatus={setStatus} />}
-      {editCar && <CarSheet cx={cx} car={editCar === 'new' ? null : editCar} onClose={() => setEditCar(null)} onSaved={() => { setEditCar(null); setToast('Fleet updated'); load(); }} />}
-      {toast && <div className="toast">{toast}</div>}
-    </div>
+          {onDeck && car && (
+            <>
+              <div className={d.deckBox}>
+                <Deck
+                  cars={fleet.listed}
+                  index={index}
+                  onIndex={(i) => setFront(fleet.listed[i].id)}
+                  href={(c) => `${base}/fleet/${c.id}`}
+                  onOpen={(c) => setEditCar(raw(c.id))}
+                  openLabel="Edit this car"
+                  can3d={false}
+                >
+                  <p className={s.count} aria-hidden>{index + 1} of {fleet.listed.length}</p>
+                </Deck>
+              </div>
+              <div className={s.counter}>
+                <Picker
+                  cars={fleet.listed}
+                  index={index}
+                  onIndex={(i) => setFront(fleet.listed[i].id)}
+                  note={(c) => {
+                    const { current } = carNow(state.bookings, c.id);
+                    return current ? { text: `Back ${shortDay(current.end)}`, out: true } : { text: 'Free now', out: false };
+                  }}
+                />
+                <FrontCar
+                  car={car}
+                  bookings={state.bookings}
+                  onBooking={setOpenBooking}
+                  onLog={() => setBlockDraft({ carId: car.id })}
+                  onEdit={() => setEditCar(raw(car.id))}
+                />
+              </div>
+            </>
+          )}
+        </section>
+
+        <div className="dash">
+          <main className={d.main}>
+            {tab === 'calendar' && (
+              <>
+                <Figures state={state} />
+                <Timeline state={state} fleet={fleet} front={car?.id} onCar={pick} onCell={(carId, date) => setBlockDraft({ carId, from: date, to: addDays(date, 1) })} onBooking={setOpenBooking} />
+              </>
+            )}
+            {tab === 'requests' && <Bookings state={state} fleet={fleet} onOpen={setOpenBooking} onStatus={setStatus} />}
+            {tab === 'fleet' && <Fleet state={state} fleet={fleet} onEdit={setEditCar} onToggle={async (c) => { await api(`${P}/cars/${c.id}`, 'PATCH', { active: !c.active }); load(); }} />}
+            {tab === 'requirements' && <RequirementsTab P={P} api={api} tenant={state.tenant} renters={state.renters} onSaved={(m) => { setToast(m); load(); }} />}
+            {tab === 'share' && (
+              <div className={d.narrow}>
+                <GoogleCard cx={cx} state={state} onToast={setToast} onChanged={load} />
+                <Share cx={cx} state={state} onReset={async () => { await api(`${P}/reset`, 'POST'); setToast('Demo data reset'); load(); }} />
+              </div>
+            )}
+            {tab === 'business' && <Business cx={cx} state={state} onSaved={(m) => { setToast(m); load(); }} />}
+          </main>
+
+          {/* On the calendar the button sits beside the car in front. */}
+          {!onDeck && <button className="btn primary fab" onClick={() => setBlockDraft({})}>Log booking</button>}
+
+          {blockDraft && (
+            <BlockSheet
+              cx={cx}
+              state={state}
+              fleet={fleet}
+              draft={blockDraft}
+              onClose={() => setBlockDraft(null)}
+              onSaved={(b) => { setBlockDraft(null); setToast(`Saved ${b.id} · ${SRC[b.source].label}. Booking page updated.`); load(); }}
+            />
+          )}
+          {openBooking && <BookingSheet cx={cx} state={state} fleet={fleet} booking={openBooking} onClose={() => setOpenBooking(null)} onStatus={setStatus} />}
+          {editCar && <CarSheet cx={cx} car={editCar === 'new' ? null : editCar} onClose={() => setEditCar(null)} onSaved={() => { setEditCar(null); setToast('Fleet updated'); load(); }} />}
+          {toast && <div className="toast" role="status">{toast}</div>}
+        </div>
+      </div>
     </Portal>
   );
 }
 
-/* ---------- Login ---------- */
+/* ---------- Login: the same showroom, closed for the night ---------- */
 function Login({ cx, tenantName, brandColor, onIn }: { cx: Ctx; tenantName: string; brandColor: string; onIn: () => void }) {
   const [pin, setPin] = useState('');
   const [err, setErr] = useState('');
   return (
     <Portal color={brandColor}>
-      <TopBar title={tenantName} href={cx.base || '/'} color={brandColor} />
-      <main className="wrap" style={{ maxWidth: 420, marginTop: 64 }}>
-        <form className="card pad" onSubmit={async (e) => { e.preventDefault(); const r = await api(`${cx.P}/login`, 'POST', { pin }); if (r.ok) onIn(); else setErr(r.data.error || 'Wrong PIN'); }}>
-          <h1 style={{ fontSize: 24 }}>Owner login</h1>
-          <p className="muted small mt8">Admin for <b>{tenantName}</b>.{cx.isDemo ? <> Demo PIN <b>1234</b>.</> : ' Enter the PIN you chose when you created this portal.'}</p>
-          <div className="field mt16"><label>PIN</label><input className="input" inputMode="numeric" autoFocus value={pin} onChange={(e) => setPin(e.target.value)} /></div>
-          {err && <div className="alert bad mt12">{err}</div>}
-          <button className="btn dark block mt16">Log in</button>
-        </form>
-      </main>
+      <div className={s.root}>
+        <section className={s.stage} data-tone="dark">
+          <header className={s.top}>
+            <a href={cx.base || '/'} className={s.brand}>{tenantName}</a>
+            <nav className={s.topLinks}><a href={cx.base || '/'}>View portal</a></nav>
+          </header>
+          <div className={d.door}>
+            <h1>{tenantName}</h1>
+            <form className={d.key} onSubmit={async (e) => { e.preventDefault(); const r = await api(`${cx.P}/login`, 'POST', { pin }); if (r.ok) onIn(); else setErr(r.data.error || 'Wrong PIN'); }}>
+              <p>Owner login.{cx.isDemo ? <> Demo PIN <b>1234</b>.</> : ' Enter the PIN you chose when you created this portal.'}</p>
+              <label htmlFor="pin">PIN</label>
+              <input id="pin" inputMode="numeric" autoFocus value={pin} onChange={(e) => setPin(e.target.value)} />
+              {err && <p role="alert">{err}</p>}
+              <button className={s.cta}>Log in</button>
+            </form>
+          </div>
+        </section>
+      </div>
     </Portal>
   );
 }
 
-/* ---------- Stats ---------- */
-function Stats({ state }: { state: State }) {
+/* ---------- the car in front: where it is, what's next, what to do ---------- */
+function FrontCar({ car, bookings, onBooking, onLog, onEdit }: { car: StagedCar; bookings: Booking[]; onBooking: (b: Booking) => void; onLog: () => void; onEdit: () => void }) {
+  const { current, mine } = carNow(bookings, car.id);
+  const when = current ? `${fmtDate(dateOf(current.end), true)}, ${fmtTime(timeOf(current.end))}` : '';
+  return (
+    <div className={s.detail}>
+      <div className={s.who} key={car.id}>
+        <h2>{car.name}</h2>
+        <p>{peso(car.ratePerDay)} a day, {specLine(car)}</p>
+        <p className={d.now} data-out={!!current}>
+          {!current ? 'Free now' : current.source === 'maintenance' ? `In maintenance until ${when}` : `Out until ${when}`}
+        </p>
+      </div>
+      {mine.length ? (
+        <ul className={d.next} aria-label={`Bookings for ${car.name}`}>
+          {mine.slice(0, 3).map((b) => (
+            <li key={b.id}>
+              <button type="button" onClick={() => onBooking(b)}>
+                <b>{b.customerName}</b>
+                <span>{b.status === 'pending' ? <i>To confirm</i> : b === current ? 'Out now' : ''}</span>
+                <span>{fmtDate(dateOf(b.start))} to {fmtDate(dateOf(b.end))}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className={`${d.next} ${d.none}`}>No bookings ahead for this car.</p>
+      )}
+      <div className={d.acts}>
+        <button type="button" className={s.cta} onClick={onLog}>Log booking</button>
+        <button type="button" className={d.edit} onClick={onEdit}>Edit car</button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Figures ---------- */
+function Figures({ state }: { state: State }) {
   const now = Date.now();
   const active = state.bookings.filter(isActive);
   const outNow = new Set(active.filter((b) => Date.parse(b.start) <= now && Date.parse(b.end) > now && b.source !== 'maintenance').map((b) => b.carId)).size;
   const pending = active.filter((b) => b.status === 'pending').length;
   const week = active.filter((b) => Date.parse(b.start) > now && Date.parse(b.start) < now + 7 * DAY).length;
-  const revenue = active.filter((b) => b.status === 'confirmed' && Date.parse(b.end) > now && Date.parse(b.start) < now + 30 * DAY).reduce((s, b) => s + b.total, 0);
+  const revenue = active.filter((b) => b.status === 'confirmed' && Date.parse(b.end) > now && Date.parse(b.start) < now + 30 * DAY).reduce((sum, b) => sum + b.total, 0);
   const cars = state.cars.filter((c) => c.active).length;
   return (
-    <div className="stats">
-      <div className="card stat"><div className="k">On the road now</div><div className="v">{outNow}<span className="small muted"> / {cars}</span></div></div>
-      <div className="card stat"><div className="k">Requests to confirm</div><div className="v" style={{ color: pending ? 'var(--accent)' : undefined }}>{pending}</div></div>
-      <div className="card stat"><div className="k">Pickups next 7 days</div><div className="v">{week}</div></div>
-      <div className="card stat"><div className="k">Confirmed, next 30 days</div><div className="v">{peso(revenue)}</div></div>
-    </div>
+    <dl className={d.figures}>
+      <div><dt>On the road now</dt><dd>{outNow} <small>of {cars}</small></dd></div>
+      <div><dt>Requests to confirm</dt><dd data-hot={pending > 0}>{pending}</dd></div>
+      <div><dt>Pickups in the next 7 days</dt><dd>{week}</dd></div>
+      <div><dt>Confirmed, next 30 days</dt><dd>{peso(revenue)}</dd></div>
+    </dl>
   );
 }
 
 /* ---------- Timeline: cars × days ---------- */
-function Timeline({ state, onCell, onBooking }: { state: State; onCell: (carId: string, date: string) => void; onBooking: (b: Booking) => void }) {
+function Timeline({ state, fleet, front, onCar, onCell, onBooking }: { state: State; fleet: Staged; front?: string; onCar: (carId: string) => void; onCell: (carId: string, date: string) => void; onBooking: (b: Booking) => void }) {
   const today = manilaToday();
   const [startDate, setStartDate] = useState(today);
   const N = 14;
   const days = Array.from({ length: N }, (_, i) => addDays(startDate, i));
   const winS = dayStartMs(startDate);
   const winE = winS + N * DAY;
-  const cols = `minmax(150px, 190px) repeat(${N}, minmax(54px, 1fr))`;
+  const cols = `var(--names) repeat(${N}, minmax(54px, 1fr))`;
 
   return (
-    <div className="card">
-      <div className="row between pad" style={{ paddingBottom: 12 }}>
+    <section>
+      <div className={d.head}>
         <div>
-          <div className="bold">Fleet calendar</div>
-          <div className="small muted">Tap an empty day to log a Messenger, walk-in or phone booking. Every channel shares this calendar.</div>
+          <h2>Fleet calendar</h2>
+          <p>Tap an empty day to log a Messenger, walk-in or phone booking. Every channel shares this calendar.</p>
         </div>
         <div className="row">
-          <button className="btn sm" onClick={() => setStartDate(addDays(startDate, -7))} disabled={startDate <= today}>‹</button>
+          <button className="btn sm" onClick={() => setStartDate(addDays(startDate, -7))} disabled={startDate <= today} aria-label="A week earlier">‹</button>
           <button className="btn sm" onClick={() => setStartDate(today)}>Today</button>
-          <button className="btn sm" onClick={() => setStartDate(addDays(startDate, 7))}>›</button>
+          <button className="btn sm" onClick={() => setStartDate(addDays(startDate, 7))} aria-label="A week later">›</button>
         </div>
       </div>
-      <div className="legend" style={{ padding: '0 20px 12px' }}>
+      <div className="card">
+        <div className="timeline">
+          <div className="tl" style={{ gridTemplateColumns: cols }}>
+            <div className="hd" style={{ position: 'sticky', left: 0, zIndex: 3 }} />
+            {days.map((day) => (
+              <div key={day} className={`hd ${day === today ? 'today' : ''}`}>{weekdayShort(day)}<b>{Number(day.slice(8))}</b></div>
+            ))}
+            {fleet.listed.map((car) => {
+              const bs = state.bookings.filter((b) => b.carId === car.id && isActive(b) && Date.parse(b.end) > winS && Date.parse(b.start) < winE);
+              return (
+                <Row key={car.id} car={car} on={car.id === front} days={days} today={today} bookings={bs} winS={winS} winE={winE} onCar={onCar} onCell={onCell} onBooking={onBooking} />
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <div className="legend mt16">
         {Object.entries(SRC).map(([k, v]) => <span key={k}><i className="sw" style={{ background: v.color }} />{v.label}</span>)}
-        <span><i className="sw" style={{ background: 'repeating-linear-gradient(135deg,#999 0 3px,#ddd 3px 6px)' }} />Striped = waiting for your confirmation</span>
+        <span><i className="sw" style={{ background: 'repeating-linear-gradient(135deg,#8a8f97 0 3px,#d5d7da 3px 6px)' }} />Striped: waiting for you to confirm</span>
       </div>
-      <div className="timeline">
-        <div className="tl" style={{ gridTemplateColumns: cols }}>
-          <div className="hd" style={{ position: 'sticky', left: 0, background: 'var(--card)', zIndex: 3, borderRight: '1px solid var(--line)' }} />
-          {days.map((d) => (
-            <div key={d} className={`hd ${d === today ? 'today' : ''}`}>{weekdayShort(d)}<b>{Number(d.slice(8))}</b></div>
-          ))}
-          {state.cars.filter((c) => c.active).map((car) => {
-            const bs = state.bookings.filter((b) => b.carId === car.id && isActive(b) && Date.parse(b.end) > winS && Date.parse(b.start) < winE);
-            return (
-              <Row key={car.id} car={car} days={days} today={today} bookings={bs} winS={winS} winE={winE} onCell={onCell} onBooking={onBooking} />
-            );
-          })}
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }
 
-function Row({ car, days, today, bookings, winS, winE, onCell, onBooking }: {
-  car: Car; days: string[]; today: string; bookings: Booking[]; winS: number; winE: number;
-  onCell: (carId: string, date: string) => void; onBooking: (b: Booking) => void;
+function Row({ car, on, days, today, bookings, winS, winE, onCar, onCell, onBooking }: {
+  car: StagedCar; on: boolean; days: string[]; today: string; bookings: Booking[]; winS: number; winE: number;
+  onCar: (carId: string) => void; onCell: (carId: string, date: string) => void; onBooking: (b: Booking) => void;
 }) {
   const span = winE - winS;
   return (
     <>
-      <div className="carname">
-        <div style={{ width: 44, flex: 'none' }}><CarArt type={car.type} color={car.color} width="44px" /></div>
-        <div className="grow"><div className="nm">{car.name}</div><div className="tiny muted">{peso(car.ratePerDay)}/day</div></div>
-      </div>
+      <button type="button" className={`carname ${d.name}`} aria-pressed={on} onClick={() => onCar(car.id)} title={car.name}>
+        <CarSwatch pics={car.pics} backdrop={car.backdrop} />
+        <span className="grow">
+          <span className={`nm ${d.long}`}>{car.name}</span>
+          <span className={`nm ${d.short}`}>{modelWord(car.name)}</span>
+          <span className={`tiny muted ${d.long}`}>{peso(car.ratePerDay)} a day</span>
+        </span>
+      </button>
       <div style={{ gridColumn: `2 / span ${days.length}`, position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${days.length}, 1fr)` }}>
-        {days.map((d) => (
-          <button key={d} className={`cell ${d === today ? 'today' : ''}`} onClick={() => onCell(car.id, d)} aria-label={`Log booking for ${car.name} on ${d}`}>
+        {days.map((day) => (
+          <button key={day} className={`cell ${day === today ? 'today' : ''}`} onClick={() => onCell(car.id, day)} aria-label={`Log booking for ${car.name} on ${day}`}>
             <span className="add">+</span>
           </button>
         ))}
         {bookings.map((b) => {
-          const s = Math.max(Date.parse(b.start), winS);
-          const e = Math.min(Date.parse(b.end), winE);
-          const left = ((s - winS) / span) * 100;
-          const width = Math.max(((e - s) / span) * 100, 2.5);
+          const from = Math.max(Date.parse(b.start), winS);
+          const to = Math.min(Date.parse(b.end), winE);
+          const left = ((from - winS) / span) * 100;
+          const width = Math.max(((to - from) / span) * 100, 2.5);
           return (
             <button
               key={b.id}
               className={`bar ${b.status === 'pending' ? 'pending' : ''}`}
-              style={{ left: `${left}%`, width: `${width}%`, background: SRC[b.source].color }}
+              style={{ left: `${left}%`, width: `${width}%`, backgroundColor: SRC[b.source].color, color: b.source === 'web' ? 'var(--on-accent)' : undefined }}
               onClick={() => onBooking(b)}
               title={`${b.customerName} · ${fmtRange(b.start, b.end)}`}
             >
@@ -264,70 +421,83 @@ function Row({ car, days, today, bookings, winS, winE, onCell, onBooking }: {
 }
 
 /* ---------- Bookings list ---------- */
-function Bookings({ state, onOpen, onStatus }: { state: State; onOpen: (b: Booking) => void; onStatus: (b: Booking, s: Booking['status']) => void }) {
-  const car = (id: string) => state.cars.find((c) => c.id === id);
+function Bookings({ state, fleet, onOpen, onStatus }: { state: State; fleet: Staged; onOpen: (b: Booking) => void; onStatus: (b: Booking, s: Booking['status']) => void }) {
   const now = Date.now();
   const pending = state.bookings.filter((b) => b.status === 'pending');
   const upcoming = state.bookings.filter((b) => b.status === 'confirmed' && Date.parse(b.end) > now);
   const past = state.bookings.filter((b) => b.status === 'cancelled' || (b.status === 'confirmed' && Date.parse(b.end) <= now)).slice(-10).reverse();
-  const Item = ({ b, actions }: { b: Booking; actions?: React.ReactNode }) => (
-    <div className="item">
-      <span className="dot" style={{ background: SRC[b.source].color, width: 10, height: 10 }} />
-      <button className="grow" style={{ textAlign: 'left', background: 'none', border: 0, padding: 0, cursor: 'pointer' }} onClick={() => onOpen(b)}>
-        <div className="bold small">{b.customerName} <span className="muted" style={{ fontWeight: 500 }}>· {car(b.carId)?.name}</span></div>
-        <div className="tiny muted mt8" style={{ marginTop: 2 }}>{fmtRange(b.start, b.end)} · {SRC[b.source].label} · {b.id}{b.total ? ` · ${peso(b.total)}` : ''}</div>
-      </button>
-      {actions}
-    </div>
-  );
+  const item = (b: Booking, actions?: React.ReactNode) => {
+    const car = fleet.get(b.carId);
+    return (
+      <div className={`item ${d.item}`} key={b.id}>
+        {car && <CarSwatch pics={car.pics} backdrop={car.backdrop} className={d.rowCar} />}
+        <button type="button" className={`grow ${d.rowText}`} onClick={() => onOpen(b)}>
+          <b>{b.customerName}</b>
+          <span>{car?.name ?? 'Removed car'}</span>
+          <span>{fmtRange(b.start, b.end)}</span>
+          <span><i className="dot" style={{ background: SRC[b.source].color }} /> {SRC[b.source].label}, {b.id}{b.total ? `, ${peso(b.total)}` : ''}</span>
+        </button>
+        {actions}
+      </div>
+    );
+  };
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
-      <div className="card list">
-        <div className="pad bold" style={{ paddingBottom: 8 }}>Waiting for confirmation ({pending.length})</div>
-        {pending.length === 0 && <div className="pad small muted" style={{ paddingTop: 0 }}>No pending requests. New requests from the booking page land here and hold their dates.</div>}
-        {pending.map((b) => (
-          <Item key={b.id} b={b} actions={<div className="row"><button className="btn sm" onClick={() => onStatus(b, 'cancelled')}>Decline</button><button className="btn sm dark" onClick={() => onStatus(b, 'confirmed')}>Confirm</button></div>} />
-        ))}
-      </div>
-      <div className="card list">
-        <div className="pad bold" style={{ paddingBottom: 8 }}>Upcoming & ongoing ({upcoming.length})</div>
-        {upcoming.map((b) => <Item key={b.id} b={b} />)}
-      </div>
+    <div className={d.group}>
+      <section>
+        <h2>{pending.length ? `${plural(pending.length, 'request')} to confirm` : 'Nothing to confirm'}</h2>
+        {pending.length === 0 ? (
+          <p>New requests from your booking page land here and hold their dates.</p>
+        ) : (
+          <div className={`card list ${d.rows}`}>
+            {pending.map((b) => item(b, <div className={`row ${d.decide}`}><button className="btn" onClick={() => onStatus(b, 'cancelled')}>Decline</button><button className="btn primary" onClick={() => onStatus(b, 'confirmed')}>Confirm</button></div>))}
+          </div>
+        )}
+      </section>
+      <section>
+        <h2>Out now and coming up</h2>
+        {upcoming.length ? <div className={`card list ${d.rows}`}>{upcoming.map((b) => item(b))}</div> : <p>No confirmed bookings ahead.</p>}
+      </section>
       {past.length > 0 && (
-        <div className="card list">
-          <div className="pad bold" style={{ paddingBottom: 8 }}>Recent past & cancelled</div>
-          {past.map((b) => <Item key={b.id} b={b} actions={b.status === 'cancelled' ? <span className="pill bad">Cancelled</span> : <span className="pill">Done</span>} />)}
-        </div>
+        <section>
+          <h2>Finished and cancelled</h2>
+          <div className={`card list ${d.rows}`}>{past.map((b) => item(b, b.status === 'cancelled' ? <span className="pill bad">Cancelled</span> : <span className="pill">Done</span>))}</div>
+        </section>
       )}
     </div>
   );
 }
 
 /* ---------- Fleet ---------- */
-function Fleet({ state, onEdit, onToggle }: { state: State; onEdit: (c: Car | 'new') => void; onToggle: (c: Car) => void }) {
+function Fleet({ state, fleet, onEdit, onToggle }: { state: State; fleet: Staged; onEdit: (c: Car | 'new') => void; onToggle: (c: Car) => void }) {
   return (
     <>
-      <div className="row between">
-        <div className="small muted">{state.cars.length} cars · hidden cars don't show on your booking page</div>
-        <button className="btn sm dark" onClick={() => onEdit('new')}>+ Add car</button>
+      <div className={d.head}>
+        <div>
+          <h2>{plural(state.cars.length, 'car')}</h2>
+          <p>Hidden cars don’t show on your booking page.</p>
+        </div>
+        <button className="btn dark" onClick={() => onEdit('new')}>Add car</button>
       </div>
-      <div className="cars mt12">
-        {state.cars.map((c) => (
-          <div key={c.id} className={`card carcard ${c.active ? '' : 'unavailable'}`}>
-            <div className="art" style={{ aspectRatio: '16/7' }}><CarArt type={c.type} color={c.color} width="60%" />{c.model3dUrl && <span className="pill badge3d">360°</span>}</div>
-            <div className="pad">
-              <div className="row between" style={{ alignItems: 'flex-start' }}>
-                <div className="grow"><div className="bold">{c.name}</div><div className="specs mt8"><span>{c.type}</span><span>{c.seats} seats</span><span>{c.transmission}</span></div></div>
-                <div className="price" style={{ fontSize: 18 }}>{peso(c.ratePerDay)}</div>
+      <ul className={d.tiles}>
+        {[...fleet.listed, ...fleet.hidden].map((c) => {
+          const car = state.cars.find((x) => x.id === c.id);
+          if (!car) return null;
+          return (
+            <li key={c.id} className={d.tile} data-hidden={!car.active}>
+              <button type="button" className={d.tileArt} onClick={() => onEdit(car)} aria-label={`Edit ${c.name}`}>
+                <CarSwatch pics={c.pics} backdrop={c.backdrop} />
+              </button>
+              <h3>{c.name}</h3>
+              <p>{specLine(c)}</p>
+              <p><b>{peso(c.ratePerDay)}</b> a day</p>
+              <div className={d.tileFoot}>
+                <label className="check"><input type="checkbox" checked={car.active} onChange={() => onToggle(car)} /> Listed</label>
+                <button className="btn sm" onClick={() => onEdit(car)}>Edit</button>
               </div>
-              <div className="row between mt16">
-                <label className="check small"><input type="checkbox" checked={c.active} onChange={() => onToggle(c)} /> Listed</label>
-                <button className="btn sm" onClick={() => onEdit(c)}>Edit</button>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+            </li>
+          );
+        })}
+      </ul>
     </>
   );
 }
@@ -350,7 +520,7 @@ function Share({ cx, state, onReset }: { cx: Ctx; state: State; onReset: () => v
   const copy = async (k: string, text: string) => { await navigator.clipboard.writeText(text); setCopied(k); setTimeout(() => setCopied(''), 1500); };
 
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <>
       <div className="card pad">
         <div className="bold">Your booking link</div>
         <p className="small muted mt8">Put this in your Facebook page button, Instagram bio, TikTok bio and ad call-to-action.</p>
@@ -383,7 +553,7 @@ function Share({ cx, state, onReset }: { cx: Ctx; state: State; onReset: () => v
         <p className="small muted mt8">Restore the sample fleet and bookings (dates move to start from today).</p>
         <button className="btn mt12" onClick={() => { if (window.confirm('Reset all demo data?')) onReset(); }}>Reset demo</button>
       </div>}
-    </div>
+    </>
   );
 }
 
@@ -404,25 +574,36 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
   );
 }
 
+/** The car a sheet is about, in its booth. */
+function SheetCar({ pic, backdrop }: { pic: string; backdrop: Backdrop }) {
+  return (
+    <div className={d.sheetCar} style={{ '--wall': css(backdrop.wall) } as CSSProperties} aria-hidden>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={pic} alt="" width={1200} height={631} />
+    </div>
+  );
+}
+
 interface BlockForm { carId: string; from: string; ft: string; to: string; tt: string; customerName: string; customerPhone: string; source: BookingSource; status: 'confirmed' | 'pending'; notes: string; withDriver: boolean }
 
-function BlockSheet({ cx, state, draft, onClose, onSaved }: { cx: Ctx; state: State; draft: Partial<BlockForm>; onClose: () => void; onSaved: (b: Booking) => void }) {
+function BlockSheet({ cx, state, fleet, draft, onClose, onSaved }: { cx: Ctx; state: State; fleet: Staged; draft: Partial<BlockForm>; onClose: () => void; onSaved: (b: Booking) => void }) {
   const today = manilaToday();
   const [f, setF] = useState<BlockForm>({
-    carId: state.cars.find((c) => c.active)?.id ?? '', from: today, ft: '09:00', to: addDays(today, 1), tt: '09:00',
+    carId: fleet.listed[0]?.id ?? fleet.hidden[0]?.id ?? '', from: today, ft: '09:00', to: addDays(today, 1), tt: '09:00',
     customerName: '', customerPhone: '', source: 'messenger', status: 'confirmed', notes: '', withDriver: false, ...draft,
   });
   const [err, setErr] = useState('');
   const [saving, setSaving] = useState(false);
   const set = (p: Partial<BlockForm>) => setF((x) => ({ ...x, ...p }));
   const car = state.cars.find((c) => c.id === f.carId);
-  const preview = useMemo(() => {
-    const s = toIso(f.from, f.ft), e = toIso(f.to, f.tt);
-    if (!(Date.parse(e) > Date.parse(s))) return 'bad';
+  const clashFor = (carId: string): Booking | 'bad' | null => {
+    const from = toIso(f.from, f.ft), to = toIso(f.to, f.tt);
+    if (!(Date.parse(to) > Date.parse(from))) return 'bad';
     const buf = state.tenant.bufferHours * 3600_000;
-    const clash = state.bookings.find((b) => b.carId === f.carId && isActive(b) && Date.parse(s) < Date.parse(b.end) + buf && Date.parse(b.start) < Date.parse(e) + buf);
-    return clash ?? null;
-  }, [f, state]);
+    return state.bookings.find((b) => b.carId === carId && isActive(b) && Date.parse(from) < Date.parse(b.end) + buf && Date.parse(b.start) < Date.parse(to) + buf) ?? null;
+  };
+  const preview = clashFor(f.carId);
+  const choices = useMemo(() => [...fleet.listed, ...fleet.hidden], [fleet]);
 
   return (
     <Sheet title="Log a booking" onClose={onClose}>
@@ -441,10 +622,11 @@ function BlockSheet({ cx, state, draft, onClose, onSaved }: { cx: Ctx; state: St
             ))}
           </div>
         </div>
-        <div className="field mt16"><label>Car</label>
-          <select className="input" value={f.carId} onChange={(e) => set({ carId: e.target.value })}>
-            {state.cars.map((c) => <option key={c.id} value={c.id}>{c.name}{c.active ? '' : ' (hidden)'}</option>)}
-          </select>
+        <div className="field mt16">
+          <label>Car: {car?.name}{car && !car.active ? ' (hidden from your page)' : ''}</label>
+          <div className={d.sheetPick}>
+            <Picker cars={choices} index={Math.max(0, choices.findIndex((c) => c.id === f.carId))} onIndex={(i) => set({ carId: choices[i].id })} isFree={(c) => typeof clashFor(c.id) !== 'object' || clashFor(c.id) === null} />
+          </div>
         </div>
         <div className="grid2 mt12">
           <div className="field"><label>Pickup</label><input className="input" type="date" value={f.from} onChange={(e) => set({ from: e.target.value, to: e.target.value > f.to ? e.target.value : f.to })} /></div>
@@ -473,14 +655,15 @@ function BlockSheet({ cx, state, draft, onClose, onSaved }: { cx: Ctx; state: St
   );
 }
 
-function BookingSheet({ cx, state, booking: b, onClose, onStatus }: { cx: Ctx; state: State; booking: Booking; onClose: () => void; onStatus: (b: Booking, s: Booking['status']) => void }) {
-  const car = state.cars.find((c) => c.id === b.carId);
+function BookingSheet({ cx, state, fleet, booking: b, onClose, onStatus }: { cx: Ctx; state: State; fleet: Staged; booking: Booking; onClose: () => void; onStatus: (b: Booking, s: Booking['status']) => void }) {
+  const car = fleet.get(b.carId);
   const digits = b.customerPhone.replace(/[^\d+]/g, '');
   return (
-    <Sheet title={`${b.customerName}`} onClose={onClose}>
+    <Sheet title={b.customerName} onClose={onClose}>
+      {car && <SheetCar pic={car.pics.hero} backdrop={car.backdrop} />}
       <div className="row wraps">
         <span className="pill"><span className="dot" style={{ background: SRC[b.source].color }} />{SRC[b.source].label}</span>
-        <span className={`pill ${b.status === 'confirmed' ? 'good' : b.status === 'pending' ? 'warn' : 'bad'}`}>{b.status === 'pending' ? 'Waiting for you' : b.status}</span>
+        <span className={`pill ${b.status === 'confirmed' ? 'good' : b.status === 'pending' ? 'warn' : 'bad'}`}>{b.status === 'pending' ? 'Waiting for you' : b.status === 'confirmed' ? 'Confirmed' : 'Cancelled'}</span>
         <span className="pill">{b.id}</span>
       </div>
       <div className="totalbox mt16">
@@ -494,7 +677,7 @@ function BookingSheet({ cx, state, booking: b, onClose, onStatus }: { cx: Ctx; s
       {b.notes && <p className="small mt12">{b.notes}</p>}
       <BookingRenter P={cx.P} base={cx.base} tenant={state.tenant} renters={state.renters} booking={b} />
       <div className="row wraps mt16">
-        {b.status === 'pending' && <button className="btn dark" onClick={() => onStatus(b, 'confirmed')}>Confirm</button>}
+        {b.status === 'pending' && <button className="btn primary" onClick={() => onStatus(b, 'confirmed')}>Confirm</button>}
         {b.status !== 'cancelled' && <button className="btn" onClick={() => onStatus(b, 'cancelled')}>{b.status === 'pending' ? 'Decline' : 'Cancel & free dates'}</button>}
         {b.status === 'cancelled' && <button className="btn" onClick={() => onStatus(b, 'confirmed')}>Restore</button>}
         {digits && <a className="btn" href={`tel:${digits}`}>Call</a>}
@@ -520,7 +703,7 @@ function CarSheet({ cx, car, onClose, onSaved }: { cx: Ctx; car: Car | null; onC
         const r = car ? await api(`${cx.P}/cars/${car.id}`, 'PATCH', f) : await api(`${cx.P}/cars`, 'POST', f);
         if (r.ok) onSaved(); else setErr(r.data.error || 'Could not save');
       }}>
-        <div style={{ background: 'var(--bg)', borderRadius: 12, display: 'grid', placeItems: 'center', padding: 8 }}><CarArt type={f.type as Car['type']} color={f.color} width="55%" /></div>
+        <SheetCar pic={picturesFor(f).hero} backdrop={backdropsFor([f])[0]} />
         <div className="field mt16"><label>Name (make, model, variant)</label><input className="input" required value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder="Toyota Vios 1.3 XLE" /></div>
         <div className="grid3 mt12">
           <div className="field"><label>Type</label><select className="input" value={f.type} onChange={(e) => set({ type: e.target.value as Car['type'] })}>{['Sedan', 'Hatchback', 'SUV', 'MPV', 'Pickup', 'Van'].map((t) => <option key={t}>{t}</option>)}</select></div>
@@ -535,7 +718,7 @@ function CarSheet({ cx, car, onClose, onSaved }: { cx: Ctx; car: Car | null; onC
           <div className="field"><label>With driver, extra / day (₱)</label><input className="input" type="number" min={0} value={f.driverRatePerDay} onChange={(e) => set({ driverRatePerDay: e.target.value === '' ? '' : Number(e.target.value) })} placeholder="Leave blank if none" /></div>
         </div>
         <div className="field mt12"><label>Features (comma separated)</label><input className="input" value={f.features} onChange={(e) => set({ features: e.target.value })} placeholder="Dashcam, Apple CarPlay, RFID" /></div>
-        <div className="field mt12"><label>3D model URL (.glb) for 360° view</label><input className="input" value={f.model3dUrl} onChange={(e) => set({ model3dUrl: e.target.value })} placeholder="https://…/my-car.glb" /><span className="tiny muted">Leave the sample, paste your own .glb link, or clear it to show the illustration only.</span></div>
+        <div className="field mt12"><label>3D model URL (.glb) for 360° view</label><input className="input" value={f.model3dUrl} onChange={(e) => set({ model3dUrl: e.target.value })} placeholder="https://…/my-car.glb" /><span className="tiny muted">Leave the sample, paste your own .glb link, or clear it to show the picture only.</span></div>
         {err && <div className="alert bad mt12">{err}</div>}
         <button className="btn primary block mt16">{car ? 'Save changes' : 'Add to fleet'}</button>
       </form>
@@ -589,7 +772,7 @@ function Business({ cx, state, onSaved }: { cx: Ctx; state: State; onSaved: (msg
             <button type="button" key={c} aria-label={`Use ${c}`} className={`swatch ${f.brandColor.toLowerCase() === c ? 'on' : ''}`} style={{ background: c }} onClick={() => set({ brandColor: c })} />
           ))}
           <input type="color" value={f.brandColor} onChange={(e) => set({ brandColor: e.target.value })} style={{ width: 40, height: 34, border: 0, background: 'none', padding: 0 }} aria-label="Custom colour" />
-          <span className="pill" style={{ background: f.brandColor, color: '#fff' }}>Preview</span>
+          <span className="pill" style={{ background: f.brandColor, color: onColor(f.brandColor) }}>Preview</span>
         </div>
       </div>
 

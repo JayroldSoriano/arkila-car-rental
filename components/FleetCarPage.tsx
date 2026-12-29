@@ -9,7 +9,7 @@ import { nextOpenDates, tripProblem } from '@/lib/trip';
 import FleetModel from './FleetModel';
 import MonthCalendar from './MonthCalendar';
 import Checkout, { type Booked } from './Checkout';
-import { CarSwatch, Credits, modelWord, peso, plural, specLine } from './carBits';
+import { CarSwatch, Credits, modelWord, peso, plural, specLine, wordEms } from './carBits';
 import { DateFields } from './Storefront';
 import { useDates } from './useDates';
 import s from './showroom.module.css';
@@ -131,7 +131,7 @@ export default function FleetCarPage({
             </nav>
           </header>
           <div className={b.deck}>
-            <span className={s.word} style={{ '--len': Math.max(4, word.length) } as CSSProperties} aria-hidden>
+            <span className={s.word} style={{ '--ems': wordEms(word) } as CSSProperties} aria-hidden>
               {word}
             </span>
             <div className={`${s.slide} ${ready3d ? s.slideGone : ''}`}>

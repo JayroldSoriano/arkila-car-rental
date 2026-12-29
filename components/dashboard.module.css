@@ -1,0 +1,480 @@
+/* Owner dashboard: the same showroom the renter sees, seen from behind the counter. The deck and its picker
+   sit on top (short, so the calendar stays in reach); figures, calendar and lists follow on the dark counter.
+   Shared controls (.btn, .card, .input, .tl ...) are re-colored for this page under .dash in globals.css. */
+
+.page .stage {
+  min-height: 0;
+  max-height: none;
+}
+.page .stage[data-compact='true'] {
+  padding-bottom: 18px;
+}
+.deckBox {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: clamp(250px, 38vh, 400px);
+}
+.intro {
+  margin-bottom: 0;
+}
+.tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--acc);
+  color: var(--on-acc);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the car in front ---------- */
+.now {
+  margin: 8px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  color: var(--ok);
+}
+.now::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.now[data-out='true'] {
+  color: var(--paper);
+}
+.now[data-out='true']::before {
+  background: var(--acc);
+}
+.next {
+  width: min(420px, 34vw);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.next li + li {
+  border-top: 1px solid var(--rule);
+}
+.next button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0 14px;
+  width: 100%;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.next b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 650;
+}
+.next button:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.next span {
+  color: var(--paper-2);
+  font-variant-numeric: tabular-nums;
+}
+.next i {
+  color: var(--bad);
+  font-style: normal;
+}
+.none {
+  margin: 0;
+  padding: 8px 0;
+  color: var(--paper-2);
+  font-size: 14px;
+}
+.acts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.edit {
+  min-height: 54px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink-3);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.edit:hover {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* ---------- below the stage ---------- */
+.main {
+  padding: 28px var(--gut) 0;
+}
+.narrow {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+}
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 18px 32px;
+  margin: 0 0 28px;
+}
+.figures div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.figures dt {
+  font-size: 14px;
+  color: var(--muted);
+}
+.figures dd {
+  margin: 0;
+  font-size: clamp(27px, 2.6vw, 38px);
+  font-weight: 800;
+  font-stretch: 114%;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.figures small {
+  font-size: 0.55em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--muted);
+}
+.figures [data-hot='true'] {
+  color: var(--warn);
+}
+
+/* timeline names */
+.main {
+  --names: minmax(196px, 236px);
+}
+.short {
+  display: none;
+}
+.long {
+  display: block;
+}
+.name {
+  width: 100%;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.name > span:first-child {
+  flex: none;
+  width: 62px;
+  aspect-ratio: 5 / 3;
+  border-radius: 8px;
+}
+.name[aria-pressed='true'] {
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+/* bookings */
+.rowCar {
+  flex: none;
+  width: 92px;
+  border-radius: 10px;
+}
+.rowText {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rowText b {
+  display: block;
+  font-size: 15.5px;
+}
+.item {
+  align-items: center;
+}
+.rowText span {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.rowText:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.group {
+  display: grid;
+  gap: 32px;
+}
+.group h2,
+.head h2 {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 800;
+  font-stretch: 114%;
+  letter-spacing: -0.03em;
+}
+.group section > p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.rows {
+  margin-top: 14px;
+}
+
+/* fleet */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 20px;
+}
+.head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 32px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tileArt {
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.tile[data-hidden='true'] .tileArt {
+  opacity: 0.35;
+}
+.tile h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  font-stretch: 100%;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+.tile p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.tile p b {
+  font-size: 17px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.tileFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+/* a car at the top of a sheet */
+.sheetCar {
+  position: relative;
+  height: 168px;
+  margin: 0 0 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    linear-gradient(to bottom, transparent 50%, rgba(10, 12, 16, 0.22)),
+    radial-gradient(80% 80% at 50% 38%, rgba(255, 255, 255, 0.22), transparent 72%),
+    var(--wall);
+}
+.sheetCar img {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 96%;
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+}
+/* The showroom picker inside a sheet keeps the showroom's own colors. */
+.sheetPick {
+  --ink: #1c1f25;
+  --gut: 22px;
+  margin: 0 -22px;
+}
+
+/* ---------- login ---------- */
+.door {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 26px;
+  padding: 24px var(--gut) 12vh;
+}
+.door h1 {
+  position: relative;
+  margin: 0;
+  max-width: 14ch;
+  font-size: clamp(38px, 7.4vw, 104px);
+  font-weight: 880;
+  font-stretch: 125%;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  text-align: center;
+  text-wrap: balance;
+}
+.key {
+  position: relative;
+  width: min(400px, 100%);
+  padding: 22px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.key p {
+  margin: 0 0 16px;
+  color: var(--paper-2);
+}
+.key label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13.5px;
+}
+.key input {
+  width: 100%;
+  height: 54px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink-3);
+  color: var(--paper);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+.key button {
+  width: 100%;
+  margin-top: 12px;
+}
+.key [role='alert'] {
+  margin: 10px 0 0;
+  color: var(--bad);
+  font-weight: 600;
+}
+.wait {
+  padding: 48px var(--gut);
+  color: var(--paper-2);
+}
+
+@media (max-width: 1080px) {
+  .next {
+    width: min(380px, 42vw);
+  }
+}
+@media (max-width: 760px) {
+  .deckBox {
+    height: 32svh;
+    min-height: 230px;
+  }
+  .next {
+    width: auto;
+    margin-top: 8px;
+  }
+  .acts {
+    padding: 10px 0 18px;
+  }
+  .acts > :first-child {
+    flex: 1;
+    min-height: 50px;
+  }
+  .edit {
+    min-height: 50px;
+  }
+  .main {
+    padding-top: 22px;
+  }
+  .figures {
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: 24px;
+  }
+  .name {
+    flex-direction: column;
+    align-items: flex-start !important;
+    justify-content: center;
+    gap: 5px !important;
+  }
+  .name > span:first-child {
+    width: 56px;
+  }
+  .main {
+    --names: 84px;
+  }
+  .short {
+    display: block;
+    font-size: 12.5px !important;
+  }
+  .long {
+    display: none;
+  }
+  .item {
+    flex-wrap: wrap;
+  }
+  .decide {
+    width: 100%;
+  }
+  .decide > * {
+    flex: 1;
+  }
+  .rowCar {
+    width: 76px;
+  }
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+    gap: 26px 12px;
+  }
+  .tileFoot {
+    flex-wrap: wrap;
+  }
+  .sheetCar {
+    height: 138px;
+  }
+}

@@ -3,7 +3,7 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { css, type Rgb, type StagedCar } from '@/lib/showroom';
 import FleetModel, { prefersReducedMotion } from './FleetModel';
-import { CarSwatch, modelWord, peso } from './carBits';
+import { CarSwatch, modelWord, peso, wordEms } from './carBits';
 import s from './showroom.module.css';
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -75,7 +75,7 @@ export function Deck({
       if (!b) return;
       const d = n - p;
       b.style.visibility = Math.abs(d) >= 0.98 ? 'hidden' : '';
-      b.style.opacity = String(Math.max(0, 1 - Math.abs(d) * 1.5));
+      b.style.opacity = `calc(var(--word-a) * ${Math.max(0, 1 - Math.abs(d) * 1.5).toFixed(3)})`;
       // The name travels further than its car, so it reads as painted on the wall behind.
       b.style.transform = `translate3d(calc(-50% + ${d * w * 0.95}px), -50%, 0)`;
     });
@@ -260,7 +260,7 @@ export function Deck({
                 words.current[i] = el;
               }}
               className={s.word}
-              style={{ '--len': Math.max(4, word.length), visibility: on ? undefined : 'hidden' } as CSSProperties}
+              style={{ '--ems': wordEms(word), visibility: on ? undefined : 'hidden' } as CSSProperties}
               aria-hidden
             >
               {word}

@@ -15,6 +15,19 @@ export function modelWord(name: string): string {
   return (w.length > 1 && MAKES.includes(w[0].toLowerCase()) ? w[1] : w[0]) || name;
 }
 
+/** About how wide a word sets in the big display type, in ems, so a long or wide name still fits the wall. */
+export function wordEms(word: string): number {
+  let w = 0;
+  for (const ch of word) {
+    if (/[iljI1.'-]/.test(ch)) w += 0.38;
+    else if (/[frt]/.test(ch)) w += 0.54;
+    else if (/[mwMW]/.test(ch)) w += 1.16;
+    else if (/[A-Z]/.test(ch)) w += 0.9;
+    else w += 0.76;
+  }
+  return Math.max(2.6, w);
+}
+
 /** "2023 SUV, automatic, diesel, 7 seats" */
 export function specLine(car: FleetCar): string {
   return [

@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 
 /** Text color that stays readable on the business's brand color. */
-function onColor(hex: string): string {
+export function onColor(hex: string): string {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   if (!m) return '#fff';
   const n = parseInt(m[1], 16);

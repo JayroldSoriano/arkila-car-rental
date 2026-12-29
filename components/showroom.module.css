@@ -47,7 +47,7 @@
 /* ---------- stage ---------- */
 .stage {
   --on: #fff;
-  --word: rgba(255, 255, 255, 0.17);
+  --word-a: 0.17;
   --chip: rgba(255, 255, 255, 0.16);
   position: relative;
   display: flex;
@@ -60,7 +60,7 @@
 }
 .stage[data-tone='light'] {
   --on: #15171b;
-  --word: rgba(255, 255, 255, 0.5);
+  --word-a: 0.5;
   --chip: rgba(20, 22, 26, 0.1);
 }
 /* Studio light: a pool behind the car, falling off to the edges and the floor. */
@@ -181,7 +181,7 @@
   container-type: size;
 }
 .word {
-  --size: min(calc(97cqw / (var(--len) * 0.69)), 62cqh);
+  --size: min(calc(94cqw / var(--ems)), 62cqh);
   position: absolute;
   left: 50%;
   top: calc(8cqh + var(--size) * 0.42);
@@ -192,8 +192,8 @@
   line-height: 1;
   letter-spacing: -0.045em;
   white-space: nowrap;
-  color: var(--word);
-  transition: color 0.35s;
+  color: #fff;
+  opacity: var(--word-a);
   pointer-events: none;
   will-change: transform;
 }
@@ -233,14 +233,13 @@
   margin-top: -26px;
   border: 0;
   border-radius: 50%;
-  background: var(--chip);
-  color: inherit;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s, opacity 0.2s;
-}
-.arrow:hover:not(:disabled) {
   background: var(--on);
   color: var(--wall);
+  cursor: pointer;
+  transition: transform 0.2s var(--ease), opacity 0.2s;
+}
+.arrow:hover:not(:disabled) {
+  transform: scale(1.08);
 }
 .arrow:disabled {
   opacity: 0;
