@@ -176,10 +176,7 @@
   --names: minmax(196px, 236px);
 }
 .short {
-  display: none;
-}
-.long {
-  display: block;
+  display: none !important;
 }
 .name {
   width: 100%;
@@ -449,11 +446,11 @@
     --names: 84px;
   }
   .short {
-    display: block;
+    display: block !important;
     font-size: 12.5px !important;
   }
   .long {
-    display: none;
+    display: none !important;
   }
   .item {
     flex-wrap: wrap;
