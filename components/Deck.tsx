@@ -153,9 +153,10 @@ export function Deck({
   );
 
   const onDown = (e: RPointerEvent) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (in3d || (e.target as HTMLElement).closest('button')) return;
+    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    // First, whatever is pressed: a touch swipe ends without a click, so the flag may still be up.
     swiped.current = false;
+    if (in3d || (e.target as HTMLElement).closest('button')) return;
     drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, at: pos.current, axis: null, trail: [{ x: e.clientX, t: e.timeStamp }] };
   };
   const onMove = (e: RPointerEvent) => {
@@ -244,7 +245,8 @@ export function Deck({
       onPointerUp={onUp}
       onPointerCancel={onUp}
       onClickCapture={(e) => {
-        if (!swiped.current) return;
+        // Swallows the click a mouse makes at the end of a swipe. A key press (detail 0) is never one.
+        if (!swiped.current || e.detail === 0) return;
         swiped.current = false;
         e.preventDefault();
         e.stopPropagation();
