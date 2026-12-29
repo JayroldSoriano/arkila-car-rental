@@ -2,7 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { css, type Rgb, type StagedCar } from '@/lib/showroom';
-import FleetModel, { prefersReducedMotion } from './FleetModel';
+import FleetModel, { label3d, prefersReducedMotion, type Fail3d } from './FleetModel';
 import { CarSwatch, modelWord, peso, wordEms } from './carBits';
 import s from './showroom.module.css';
 
@@ -48,6 +48,7 @@ export function Deck({
   const swiped = useRef(false);
   const [in3d, setIn3d] = useState<string | null>(null);
   const [ready3d, setReady3d] = useState(false);
+  const [fail3d, setFail3d] = useState<Fail3d | null>(null);
   const car = cars[index];
   const last = cars.length - 1;
 
@@ -108,6 +109,7 @@ export function Deck({
     target.current = index;
     setIn3d(null);
     setReady3d(false);
+    setFail3d((f) => (f === 'browser' ? f : null));
     if (list.current !== cars || prefersReducedMotion()) {
       list.current = cars;
       pos.current = index;
@@ -296,7 +298,18 @@ export function Deck({
 
       {show3d && car.model && (
         <div className={`${s.live3d} ${ready3d ? s.live3dOn : ''}`}>
-          <FleetModel model={car.model} color={car.color} alt={`${car.name} in 3D`} eager interactive onReady={() => setReady3d(true)} />
+          <FleetModel
+            model={car.model}
+            color={car.color}
+            alt={`${car.name} in 3D`}
+            eager
+            interactive
+            onReady={() => setReady3d(true)}
+            onFail={(why) => {
+              setIn3d(null);
+              setFail3d(why);
+            }}
+          />
         </div>
       )}
 
@@ -319,15 +332,17 @@ export function Deck({
         <button
           type="button"
           className={s.turn}
+          disabled={fail3d === 'browser'}
           onClick={() => {
             setReady3d(false);
+            setFail3d(null);
             setIn3d(show3d ? null : car.id);
           }}
         >
           <svg viewBox="0 0 24 24" aria-hidden>
             <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9" />
           </svg>
-          {show3d ? (ready3d ? 'Close 3D' : 'Loading 3D…') : 'Turn it in 3D'}
+          {label3d(!!show3d, ready3d, fail3d)}
         </button>
       )}
       {children}

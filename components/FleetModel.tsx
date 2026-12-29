@@ -29,6 +29,27 @@ export function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** Why the 3D view stayed closed: this browser has no 3D drawing at all, or this one file didn't load. */
+export type Fail3d = 'browser' | 'file';
+
+/** What the 3D button says. */
+export function label3d(open: boolean, ready: boolean, fail: Fail3d | null): string {
+  if (open) return ready ? 'Close 3D' : 'Loading 3D…';
+  if (fail) return fail === 'browser' ? 'This browser can’t show 3D' : 'Try 3D again';
+  return 'Turn it in 3D';
+}
+
+let has3d: boolean | null = null;
+/** model-viewer needs WebGL 2. Without it the viewer reports the car as loaded but draws nothing. */
+function canDraw3d(): boolean {
+  if (has3d === null) {
+    const gl = document.createElement('canvas').getContext('webgl2');
+    has3d = !!gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+  return has3d;
+}
+
 /** '#c9ccd1' -> linear RGBA, the color space glTF base colors use. */
 export function hexToLinear(hex: string): [number, number, number, number] | null {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
@@ -63,6 +84,7 @@ export default function FleetModel({
   eager,
   interactive,
   onReady,
+  onFail,
 }: {
   model: ResolvedModel;
   color?: string;
@@ -70,14 +92,21 @@ export default function FleetModel({
   eager?: boolean;
   interactive?: boolean;
   onReady?: () => void;
+  onFail?: (why: Fail3d) => void;
 }) {
   const ready = useRef(onReady);
   ready.current = onReady;
+  const fail = useRef(onFail);
+  fail.current = onFail;
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = host.current;
     if (!el) return;
+    if (!canDraw3d()) {
+      fail.current?.('browser');
+      return;
+    }
     const reduced = prefersReducedMotion();
 
     // Wide stages frame the car closer: model-viewer fits the car's footprint to the height.
@@ -113,9 +142,11 @@ export default function FleetModel({
     mv.addEventListener('load', () => ready.current?.());
 
     let alive = true;
+    const failed = () => alive && fail.current?.('file');
+    mv.addEventListener('error', failed);
     loadModelViewer().then(() => {
       if (alive) mv.src = model.src;
-    });
+    }, failed);
 
     return () => {
       alive = false;
