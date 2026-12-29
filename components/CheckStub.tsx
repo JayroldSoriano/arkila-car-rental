@@ -32,7 +32,7 @@ function install(db: Db) {
     if (url.endsWith('/owner/state')) return authed ? reply({ tenant: d.tenant, cars: d.cars, bookings: d.bookings, google: { configured: true, connected: false }, syncIssues: [], renters: renter ? [renter] : [], serverTime: new Date().toISOString() }) : reply({ error: 'Log in' }, 401);
     if (url.endsWith('/owner/logout')) { authed = false; return reply({ ok: true }); }
     if (url.endsWith('/renter/me')) return reply({ renter, bookings: [] });
-    if (url.endsWith('/public')) return reply({ busy: d.bookings.map((b) => ({ carId: b.carId, start: b.start, end: b.end })) });
+    if (url.endsWith('/public')) return reply({ busy: d.bookings.map((b) => ({ carId: b.carId, start: b.start, end: b.end, status: b.status })) });
     let x = /\/owner\/cars\/([^/]+)$/.exec(url);
     if (x) { d.cars = d.cars.map((c) => (c.id === x![1] ? { ...c, ...body } : c)); return reply({ ok: true }); }
     x = /\/owner\/bookings\/([^/]+)$/.exec(url);
@@ -58,7 +58,7 @@ export function CheckBook({ db, carId }: { db: Db; carId: string }) {
   const fleet = stageFleet(db.cars);
   return (
     <Portal color={db.tenant.brandColor}>
-      <FleetCarPage tenant={db.tenant} car={fleet.find((c) => c.id === carId)!} fleet={fleet} busy={db.bookings.filter((b) => b.carId === carId).map((b) => ({ carId: b.carId, start: b.start, end: b.end }))} base={`/${db.tenant.slug}`} />
+      <FleetCarPage tenant={db.tenant} car={fleet.find((c) => c.id === carId)!} fleet={fleet} busy={db.bookings.filter((b) => b.carId === carId).map((b) => ({ carId: b.carId, start: b.start, end: b.end, status: b.status }))} base={`/${db.tenant.slug}`} />
     </Portal>
   );
 }
