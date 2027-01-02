@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "predev": "node scripts/fetch-model.mjs && node scripts/build-body-models.mjs && node scripts/fetch-fleet-models.mjs",
+    "predev": "node scripts/fetch-model.mjs && node scripts/build-body-models.mjs && node scripts/fetch-fleet-models.mjs && node scripts/fetch-car-finder.mjs",
     "dev": "next dev",
-    "build": "node scripts/fetch-model.mjs && node scripts/build-body-models.mjs && node scripts/fetch-fleet-models.mjs && next build",
+    "build": "node scripts/fetch-model.mjs && node scripts/build-body-models.mjs && node scripts/fetch-fleet-models.mjs && node scripts/fetch-car-finder.mjs && next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "mock:google": "node dev/mock-google.mjs",
@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@google/model-viewer": "4.4.0",
+    "@mediapipe/tasks-vision": "1.5.0",
     "@vercel/blob": "2.9.0",
     "next": "15.5.29",
     "react": "19.3.1",

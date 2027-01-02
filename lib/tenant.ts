@@ -2,7 +2,7 @@ import type { PublicTenant, Tenant } from './types';
 
 /** Paths the app itself uses; no tenant may claim them as a portal address. */
 export const RESERVED_SLUGS = new Set([
-  'api', 'admin', 'app', 'dashboard', 'signup', 'login', 'logout', 'r', 't', 'models', 'static', 'public',
+  'api', 'admin', 'app', 'dashboard', 'signup', 'login', 'logout', 'r', 't', 'models', 'car-finder', 'static', 'public',
   'www', 'mail', 'help', 'support', 'docs', 'blog', 'pricing', 'about', 'terms', 'privacy', 'favicon.ico',
   'robots.txt', 'sitemap.xml', 'meshopt-ready.js', '_next', 'arkila', 'garahe',
 ]);

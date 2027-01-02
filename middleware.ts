@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from 'next/server';
  * For subdomains and own domains the portal lives at "/", so we rewrite to /<slug>/... and
  * tell pages via x-portal-base that links should not carry the slug.
  */
-const PASS = /^\/(api|_next|models|car-pics|meshopt-ready\.js|favicon\.ico|robots\.txt)/;
+const PASS = /^\/(api|_next|models|car-pics|car-finder|meshopt-ready\.js|favicon\.ico|robots\.txt)/;
 
 function tenantForHost(host: string): string | null {
   try {

@@ -214,7 +214,7 @@ export default function Dashboard({ slug, base, tenantName, brandColor, isDemo }
               </>
             )}
             {tab === 'requests' && <Bookings state={state} fleet={fleet} onOpen={setOpenBooking} onStatus={setStatus} />}
-            {tab === 'fleet' && <Fleet state={state} fleet={fleet} onEdit={setEditCar} onToggle={async (c) => { await api(`${P}/cars/${c.id}`, 'PATCH', { active: !c.active }); load(); }} />}
+            {tab === 'fleet' && <Fleet state={state} base={base} fleet={fleet} onEdit={setEditCar} onToggle={async (c) => { await api(`${P}/cars/${c.id}`, 'PATCH', { active: !c.active }); load(); }} />}
             {tab === 'requirements' && <RequirementsTab P={P} api={api} tenant={state.tenant} renters={state.renters} onSaved={(m) => { setToast(m); load(); }} />}
             {tab === 'share' && (
               <div className={d.narrow}>
@@ -468,7 +468,7 @@ function Bookings({ state, fleet, onOpen, onStatus }: { state: State; fleet: Sta
 }
 
 /* ---------- Fleet ---------- */
-function Fleet({ state, fleet, onEdit, onToggle }: { state: State; fleet: Staged; onEdit: (c: Car | 'new') => void; onToggle: (c: Car) => void }) {
+function Fleet({ state, base, fleet, onEdit, onToggle }: { state: State; base: string; fleet: Staged; onEdit: (c: Car | 'new') => void; onToggle: (c: Car) => void }) {
   return (
     <>
       <div className={d.head}>
@@ -494,6 +494,7 @@ function Fleet({ state, fleet, onEdit, onToggle }: { state: State; fleet: Staged
                 <label className="check"><input type="checkbox" checked={car.active} onChange={() => onToggle(car)} /> Listed</label>
                 <button className="btn sm" onClick={() => onEdit(car)}>Edit</button>
               </div>
+              <a className={`btn sm ${d.turnLink}`} href={`${base}/admin/turnaround/${car.id}`}>{car.turn ? 'Photo turnaround: on' : 'Photo turnaround'}</a>
             </li>
           );
         })}
@@ -719,6 +720,13 @@ function CarSheet({ cx, car, onClose, onSaved }: { cx: Ctx; car: Car | null; onC
         </div>
         <div className="field mt12"><label>Features (comma separated)</label><input className="input" value={f.features} onChange={(e) => set({ features: e.target.value })} placeholder="Dashcam, Apple CarPlay, RFID" /></div>
         <div className="field mt12"><label>3D model URL (.glb) for 360° view</label><input className="input" value={f.model3dUrl} onChange={(e) => set({ model3dUrl: e.target.value })} placeholder="https://…/my-car.glb" /><span className="tiny muted">Leave the sample, paste your own .glb link, or clear it to show the picture only.</span></div>
+        {car && (
+          <div className="field mt12">
+            <label>Photos of the real car</label>
+            <a className="btn" href={`${cx.base}/admin/turnaround/${car.id}`}>{car.turn ? 'Change the photo turnaround' : 'Make a photo turnaround'}</a>
+            <span className="tiny muted">{car.turn ? 'Renters can turn your real car by dragging it.' : 'Walk once around the car. Your phone tells you where to step and takes the photos.'}</span>
+          </div>
+        )}
         {err && <div className="alert bad mt12">{err}</div>}
         <button className="btn primary block mt16">{car ? 'Save changes' : 'Add to fleet'}</button>
       </form>

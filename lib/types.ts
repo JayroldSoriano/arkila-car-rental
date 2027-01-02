@@ -1,3 +1,5 @@
+import type { TurnInfo } from './turn';
+
 export type CarType = 'Sedan' | 'Hatchback' | 'SUV' | 'MPV' | 'Pickup' | 'Van';
 
 export type BookingSource = 'web' | 'messenger' | 'walk-in' | 'phone' | 'maintenance' | 'google';
@@ -105,6 +107,8 @@ export interface Car {
   features: string[];
   model3dUrl: string | null;
   model3dIsSample: boolean;
+  /** Photos of the real car, all the way around, that renters can drag. Set only by the turn route. */
+  turn?: TurnInfo | null;
   active: boolean;
   createdAt: string;
 }

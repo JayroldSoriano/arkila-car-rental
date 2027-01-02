@@ -300,6 +300,10 @@
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+.turnLink {
+  width: 100%;
+  margin-top: 8px;
+}
 .tileFoot {
   display: flex;
   align-items: center;

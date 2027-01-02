@@ -6,14 +6,17 @@ import { css, type StagedCar } from '@/lib/showroom';
 import { dayStatus } from '@/lib/availability';
 import { addDays, fmtDate, fmtRange, fmtTime, manilaToday, rentalDays, weekdayShort } from '@/lib/time';
 import { nextOpenDates, tripProblem } from '@/lib/trip';
+import { turnStore, type LocalTurn } from '@/lib/turnStore';
 import FleetModel, { label3d, type Fail3d } from './FleetModel';
 import MonthCalendar from './MonthCalendar';
+import TurnViewer, { turnPacks } from './TurnViewer';
 import Checkout, { type Booked } from './Checkout';
 import { CarSwatch, Credits, modelWord, peso, plural, specLine, wordEms } from './carBits';
 import { DateFields } from './Storefront';
 import { useDates } from './useDates';
 import s from './showroom.module.css';
 import b from './booking.module.css';
+import t from './turn.module.css';
 
 const HOUR = 3600_000;
 
@@ -45,6 +48,14 @@ export default function FleetCarPage({
   const [in3d, setIn3d] = useState(false);
   const [ready3d, setReady3d] = useState(false);
   const [fail3d, setFail3d] = useState<Fail3d | null>(null);
+  // Photos of the real car. In the demo they are only on the phone that took them.
+  const [photos, setPhotos] = useState<'off' | 'loading' | 'on' | 'failed'>('off');
+  const [local, setLocal] = useState<LocalTurn | null>(null);
+  useEffect(() => {
+    if (tenant.isDemo) turnStore(tenant.slug, car.id).local().then(setLocal);
+  }, [tenant.isDemo, tenant.slug, car.id]);
+  const turnFrames = local?.frames ?? car.turn?.frames ?? 0;
+  const showing = photos === 'loading' || photos === 'on';
 
   const issue = tripProblem(busy, start, end, tenant.bufferHours);
   const problem =
@@ -132,10 +143,10 @@ export default function FleetCarPage({
             </nav>
           </header>
           <div className={b.deck}>
-            <span className={s.word} style={{ '--ems': wordEms(word) } as CSSProperties} aria-hidden>
+            <span className={s.word} style={{ '--ems': wordEms(word), opacity: photos === 'on' ? 0 : undefined } as CSSProperties} aria-hidden>
               {word}
             </span>
-            <div className={`${s.slide} ${ready3d ? s.slideGone : ''}`}>
+            <div className={`${s.slide} ${ready3d || photos === 'on' ? s.slideGone : ''}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={car.pics.hero} alt={`${car.name}${car.colorName ? ` in ${car.colorName.toLowerCase()}` : ''}`} width={1200} height={631} fetchPriority="high" />
             </div>
@@ -155,12 +166,41 @@ export default function FleetCarPage({
                 />
               </div>
             )}
-            {car.model && !car.model.standIn && (
+            {showing && (
+              <div className={`${t.onStage} ${photos === 'on' ? t.onStageOn : ''}`}>
+                <TurnViewer
+                  load={local ? local.packs.map((p) => async () => p) : turnPacks(tenant.slug, car.id, car.turn!)}
+                  frames={turnFrames}
+                  alt={`Photos of the real ${car.name}`}
+                  onReady={() => setPhotos('on')}
+                  onFail={() => setPhotos('failed')}
+                />
+              </div>
+            )}
+            {turnFrames > 0 && (
               <button
                 type="button"
                 className={s.turn}
+                disabled={photos === 'loading'}
+                onClick={() => {
+                  setIn3d(false);
+                  setReady3d(false);
+                  setPhotos(showing ? 'off' : 'loading');
+                }}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path d="M4 8h3l1.5-2.5h7L17 8h3v11H4V8zM12 16.5a3.4 3.4 0 100-6.8 3.4 3.4 0 000 6.8z" />
+                </svg>
+                {photos === 'off' ? 'Turn the real car' : photos === 'loading' ? 'Loading photos' : photos === 'on' ? 'Close photos' : 'Try the photos again'}
+              </button>
+            )}
+            {car.model && !car.model.standIn && (
+              <button
+                type="button"
+                className={`${s.turn} ${turnFrames ? t.beside : ''}`}
                 disabled={fail3d === 'browser'}
                 onClick={() => {
+                  setPhotos('off');
                   setReady3d(false);
                   setFail3d(null);
                   setIn3d(!in3d);

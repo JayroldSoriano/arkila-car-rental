@@ -8,6 +8,7 @@
  * as immutable.
  */
 
+import type { TurnInfo } from './turn';
 import type { Car } from './types';
 
 export interface ModelCredit {
@@ -211,6 +212,8 @@ export interface FleetCar {
   driverRatePerDay: number | null;
   features: string[];
   model: ResolvedModel | null;
+  /** Photos of this very car, all the way around. */
+  turn: TurnInfo | null;
 }
 
 export function toFleetCar(c: Car): FleetCar {
@@ -228,5 +231,6 @@ export function toFleetCar(c: Car): FleetCar {
     driverRatePerDay: c.driverRatePerDay ?? null,
     features: c.features ?? [],
     model: resolveModel(c.name, c.type ?? '', c.model3dUrl, c.model3dIsSample),
+    turn: c.turn ?? null,
   };
 }

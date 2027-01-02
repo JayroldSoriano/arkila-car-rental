@@ -9,6 +9,9 @@ out/
 # 3D sample model is downloaded and compressed at build time (scripts/fetch-model.mjs)
 public/models/
 
+# Car finder for photo turnarounds, put there at build time (scripts/fetch-car-finder.mjs)
+public/car-finder/
+
 # env files hold secrets: never commit them
 .env
 .env*.local

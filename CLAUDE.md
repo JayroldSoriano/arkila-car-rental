@@ -46,6 +46,9 @@ app/
   api/t/[slug]/public                    public fleet + busy ranges (no names/phones)
   api/t/[slug]/bookings                  renter booking request (creates a pending hold)
   api/t/[slug]/cars/[carId]/ical         per-car iCal feed (busy times only)
+  [slug]/admin/turnaround/[carId]        owner walks around a car, phone takes 96 photos (components/TurnCapture.tsx)
+  api/t/[slug]/owner/cars/[id]/turn      owner-only: upload, publish, remove a photo turnaround (refused for demo tenants)
+  api/t/[slug]/turn/[carId]/[id]/[part]  public turnaround photos, only while the car shows that turnaround
   api/t/[slug]/owner/*                   owner-only: login/logout, state, bookings, cars, settings, reset, google/*,
                                          files (renter documents), renters/[id] (password reset)
   api/t/[slug]/renter/*                  renter accounts: signup, login, logout, me, docs
@@ -68,9 +71,14 @@ lib/
   requirements.ts renter requirements + rental agreement (shared by browser and server; default PH template)
   renter.ts       renter sessions (cookie rn_<slug>, signed, invalidated by password change)
   files.ts        private files (renter-files/<slug>/…; locally /tmp/arkila-tenants/files)
+  turn.ts         photo turnarounds: the guided walk, shot count, pack format (shared by browser and server)
+  turnClean.ts    lining up, even light, plate following; turnDraw.ts is its canvas side, all on the owner's phone
+  turnStore.ts    unfinished walks and demo results, in the phone's own IndexedDB
+  turnFiles.ts    where published photos live (turnarounds/<slug>/<carId>/<id>/<part>.bin)
   time.ts         Asia/Manila date helpers (all business dates are Manila time)
 middleware.ts                            host → tenant routing for subdomains / custom domains
 dev/                                     mock Google server + e2e sync test (not deployed logic)
+scripts/fetch-car-finder.mjs             puts MediaPipe's car finder in public/car-finder at build time
 scripts/fetch-model.mjs                  downloads + compresses the 3D model at build time
 ```
 
