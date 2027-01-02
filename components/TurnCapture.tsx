@@ -796,7 +796,10 @@ function Shoot({
     const wake = () => {
       (navigator as unknown as { wakeLock?: { request: (k: string) => Promise<typeof lock> } }).wakeLock
         ?.request('screen')
-        .then((l) => (dead ? l?.release() : (lock = l)))
+        .then((l) => {
+          if (dead) l?.release().catch(() => undefined);
+          else lock = l;
+        })
         .catch(() => undefined);
     };
 

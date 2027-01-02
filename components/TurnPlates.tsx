@@ -211,7 +211,8 @@ function Marker({ frame, box, onBox, zoom }: { frame: Blob; box: Box; onBox: (b:
     onBox(fit(g.size ? { ...g.box, w: g.box.w + dx, h: g.box.h + dy } : { ...g.box, x: g.box.x + dx, y: g.box.y + dy }));
   };
   const key = (e: React.KeyboardEvent) => {
-    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    const arrows: Partial<Record<string, [number, number]>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const d = arrows[e.key];
     if (!d) return;
     e.preventDefault();
     const k = 0.005;
