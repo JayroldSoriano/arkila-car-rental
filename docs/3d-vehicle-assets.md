@@ -1,9 +1,9 @@
 # 3D vehicle assets
 
-What a car model has to be for this app to show it, which cars to build, and how to build the next one in Blender.
+What a car model has to be for this app to show it, which cars rental fleets here use, and how to make the next 3D body in Blender.
 The list itself is `data/vehicles-catalog.json`, checked by `data/vehicles-catalog.schema.json`. Nothing in the app reads it yet.
 
-Status on 2027-01-02: Phase 1 (audit and catalog) is done. Phase 2 (modelling) has not started. Findings were read on branch `ui-showroom-redesign` at `eb4d371`.
+Status on 2027-01-02: Phase 1 (audit and catalog) is done. Phase 2 (3D bodies) has not started, and it makes original designs only. Findings were read on branch `ui-showroom-redesign` at `eb4d371`.
 
 ## What the app needs
 
@@ -13,14 +13,14 @@ Status on 2027-01-02: Phase 1 (audit and catalog) is done. Phase 2 (modelling) h
 | Format | One `.glb` per car. Owner uploads also accept only `.glb`. No USDZ or AR today |
 | Mesh compression | `EXT_meshopt_compression` (with `KHR_mesh_quantization`). Its decoder is served from this site |
 | Draco and KTX2 | Do not use. Nothing here uses them, and the viewer would fetch their decoders from another company's server |
-| Textures | WebP inside the file, 1024 px at most. Plain material colours are better for cars made here |
+| Textures | WebP inside the file, 1024 px at most. Plain material colours are better for bodies made here |
 | Triangles | Target 15,000 to 45,000. The app has no hard limit |
 | Unit | 1 unit = 1 metre, real size |
 | Origin | Centre of the car on the ground: x and z centred, wheels touching y = 0 |
 | Axes in the file | Y up, nose toward **+Z** |
 | Axes in Blender | Z up, nose toward **-Y**, width along X. Export with "+Y Up" on and this becomes +Z |
 | Served from | `/models/fleet/v3/<file>.glb`, kept by browsers for a long time, so a changed file needs a new name or folder |
-| File names | Lowercase with hyphens: `make-model-genN-year.glb` |
+| File names | Lowercase with hyphens: `make-model-genN-year.glb` for a real car, `original-<type>.glb` for a body of our own design |
 
 Measured on the 10 car files the site uses now: 109,000 to 486,000 triangles, 1.7 to 6.5 MB, 4 to 21 textures each. A 15,000 to 45,000 triangle car will look simpler beside them, and will load much faster.
 
@@ -30,7 +30,7 @@ Measured on the 10 car files the site uses now: 109,000 to 486,000 triangles, 1.
 
 1. Add it to the `garahe-models` repo as `v3/<file>.glb`, with a line in its README, and push.
 2. In `scripts/fetch-fleet-models.mjs`, set `COMMIT` to that new commit and add the file's SHA-1 to `FILES`.
-3. In `lib/fleetModels.ts`, add the car to `FLEET_MODELS`. Leave the credit fields empty for a model made here.
+3. In `lib/fleetModels.ts`, add the car to `FLEET_MODELS`. For an original body, leave the credit fields empty and give it a generic name such as "Compact sedan", never a real car's name.
 4. Add its still pictures to `public/car-pics/v1/`: `<key>-hero` (1200 x 631) and `<key>-side` (600 x 240), transparent WebP. A car that can be recoloured needs both in all 13 paint colours (see `lib/showroom.ts`). Without them its picture shows as broken.
 5. Set the car's `status` in the catalog to `ready`.
 
@@ -47,9 +47,9 @@ Seen along the way, not changed:
 - A 2023 Innova 2.8 (Gen 2) is shown with the Zenix (Gen 3) body, and a 2021 Corolla Altis with the older body.
 - The seven generic body shapes in `scripts/build-body-models.mjs` face +X, not +Z, so their 3D view likely opens from the rear. This comes from their geometry, not from looking at the screen.
 
-## Cars to build
+## The cars
 
-45 entries: 42 to build, 3 covered by files already on the site. Order follows how often a car shows up in rental fleet lists, then the group order sedans, MPVs, SUVs and pickups, vans. An asterisk means something in that entry is unconfirmed; the catalog says what. Widths leave out the mirrors.
+45 entries: 42 without a 3D file, 3 covered by files already on the site. Order follows how often a car shows up in rental fleet lists, then the group order sedans, MPVs, SUVs and pickups, vans. An asterisk means something in that entry is unconfirmed; the catalog says what. Widths leave out the mirrors. The File column holds the name kept for a file that really shows that car, so an original body never takes one of these names.
 
 ### Economy sedans
 
@@ -135,29 +135,35 @@ Not in the table:
 
 ### How sure the data is
 
-Sizes come from Toyota Philippines brochures where they could be opened, otherwise from Philippine car sites, and from general size databases for older cars. Every entry lists its sources. `styling_cues` come from those sources. `cues_to_check_in_photos` do not, so check them against photos before modelling.
+Sizes come from Toyota Philippines brochures where they could be opened, otherwise from Philippine car sites, and from general size databases for older cars. Every entry lists its sources. `styling_cues` come from those sources. `cues_to_check_in_photos` do not, so treat them as unchecked. Both are there to tell one generation from another, for example when an owner picks a car. They are not a modelling brief.
 
 Popularity comes from reading the fleet lists of several Philippine rental companies and one listing site. No official rental count was found, so the order is a judgement.
 
-## Phase 2 on the Mac
+## Phase 2: original bodies
 
-Needs: Blender with the Blender MCP add-on connected, Node 20 or newer, and this branch checked out. Start with one car, show it, then wait for a yes before the next.
+A carmaker's design belongs to the carmaker, so nothing here models a recognisable copy of a real car. Phase 2 makes original bodies at real size classes instead.
 
-Suggested first car: **`toyota-vios-gen3-2020`**, 4.420 x 1.730 x 1.475 m, wheelbase 2.550 m.
+- **Own design.** No real car's grille, lights, body lines, badges, logos or name. Do not work from photos or drawings of a real car.
+- **No third-party model files.** The owner ruled out model libraries, download tools and AI model generators on 2027-01-02. The 10 cars already on the site stay as they are.
+- **Real size.** Take the length, width, height and wheelbase from the catalog for the size class. Sizes are facts, looks are not.
+- **Honest label.** Show an original body as what it is, such as "Compact sedan". It can stand in for a car of that size only with a label saying the picture is not the actual car.
+- **One at a time.** Make one, show it, then wait for a yes before the next.
 
-1. Read this file and the car's entry in the catalog. Gather front, side and rear photos of that exact year.
-2. Set the scene to metric, unit scale 1. Put a box of the exact size on the ground with the nose toward -Y.
-3. Model half the car, Mirror on X, then Subdivision and Bevel. Keep the applied total at 15,000 to 45,000 triangles. Closed surfaces, dark glass, no detailed interior.
-4. Name both the meshes and their materials: `body_paint`, `windows_glass`, `wheels_tires`, `rims`, `headlights`, `taillights`, `grille_trim`.
-5. Leave off maker badges and logos.
-6. Render front 3/4, side and rear 3/4 in EEVEE or Solid view and compare them with the photos.
-7. Apply all transforms (scale 1, 1, 1). Origin at the centre on the ground.
-8. Export GLB with +Y Up and Apply Modifiers on, and Draco off.
-9. Compress without merging parts (run it in this project after `npm install`, which brings the tool):
+First body: **`original-compact-sedan.glb`**, 4.420 x 1.730 x 1.475 m, wheelbase 2.550 m, a common size for rental sedans here.
+
+Needs: Blender with the Blender MCP add-on connected, Node 20 or newer, and this branch checked out.
+
+1. Read this file. Set the scene to metric, unit scale 1. Put a box of the exact size on the ground with the nose toward -Y.
+2. Model half the car, Mirror on X, then Subdivision and Bevel. Keep the applied total at 15,000 to 45,000 triangles. Closed surfaces, dark glass, no detailed interior.
+3. Name both the meshes and their materials: `body_paint`, `windows_glass`, `wheels_tires`, `rims`, `headlights`, `taillights`, `grille_trim`.
+4. Look at front 3/4, side and rear 3/4 views in EEVEE or Solid view. Check the proportions, and change anything that reads as a real make.
+5. Apply all transforms (scale 1, 1, 1). Origin at the centre on the ground.
+6. Export GLB with +Y Up and Apply Modifiers on, and Draco off.
+7. Compress without merging parts (run it in this project after `npm install`, which brings the tool):
 
 ```
-npx gltf-transform optimize raw.glb toyota-vios-gen3-2020.glb --compress meshopt --palette false --join false --flatten false --instance false --simplify false --texture-compress webp --texture-size 1024
+npx gltf-transform optimize raw.glb original-compact-sedan.glb --compress meshopt --palette false --join false --flatten false --instance false --simplify false --texture-compress webp --texture-size 1024
 ```
 
-10. Check the result: size within 1 cm, lowest point at 0, nose toward +Z, seven names still there, triangles in range. Compression can add a scale to the nodes; that is normal as long as the real size is right.
-11. Ship it with the steps under "Where a finished file really goes", on a branch, and ask before anything goes live.
+8. Check the result: size within 1 cm, lowest point at 0, nose toward +Z, seven names still there, triangles in range. Compression can add a scale to the nodes; that is normal as long as the real size is right.
+9. Ship it with the steps under "Where a finished file really goes", on a branch, and ask before anything goes live. Step 5 there does not apply, because an original body does not complete any car in the catalog.

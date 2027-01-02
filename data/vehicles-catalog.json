@@ -33,9 +33,9 @@
     "year_range": "Philippine sale years. end is null while still on sale. Ranges overlap in changeover years, so the owner has to pick the body, year alone is not enough.",
     "dimensions_m": "Body only, mirrors not included.",
     "status": "planned, in_progress, ready or existing_file (already on the site before this catalog).",
-    "build_order": "Suggested order for the cars still to be made; null when a file exists.",
+    "build_order": "Priority of the cars that have no 3D file yet; null when a file exists.",
     "styling_cues": "Taken from the listed sources.",
-    "cues_to_check_in_photos": "General description not taken from a source. Check against reference photos before modelling."
+    "cues_to_check_in_photos": "General description not taken from a source. Unchecked. For telling generations apart, not a modelling brief."
   },
   "vehicles": [
     {
@@ -71,7 +71,7 @@
         "Short three-box sedan, tall roof, rising belt line, 15-inch wheels"
       ],
       "unconfirmed": [],
-      "notes": "Most useful first build: the Vios appears in nearly every fleet list read, and these years are the ones renting now. Reuse its body for toyota-vios-gen3-2018 (new nose only).",
+      "notes": "The Vios appears in nearly every fleet list read, and these years are the ones renting now. Shares its sides and rear with toyota-vios-gen3-2018.",
       "sources": [
         "https://www.carmudi.com.ph/journal/2019-vs-2020-toyota-vios-whats-the-difference/",
         "https://www.carguide.ph/2020/07/heres-2020-toyota-vios-before-youre.html",
