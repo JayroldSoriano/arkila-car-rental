@@ -128,7 +128,7 @@ export default function TurnPlates({
       </div>
       {guessed.length > 0 && (
         <p className={t.look}>
-          In {guessed.length} photos the phone lost sight of the plate and guessed where it is.
+          In {guessed.length === 1 ? '1 photo' : `${guessed.length} photos`} the phone lost sight of the plate and guessed where it is.
           <button
             type="button"
             onClick={() => {
