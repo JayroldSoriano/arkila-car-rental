@@ -1,0 +1,1705 @@
+{
+  "$schema": "./vehicles-catalog.schema.json",
+  "version": 1,
+  "updated": "2027-01-02",
+  "market": "PH",
+  "asset_rules": {
+    "format": "glb",
+    "units": "m",
+    "up_axis": "+Y",
+    "front_axis": "+Z",
+    "origin": "centre of the car on the ground, wheels touching y = 0",
+    "triangles": {
+      "min": 15000,
+      "max": 45000
+    },
+    "named_parts": [
+      "body_paint",
+      "windows_glass",
+      "wheels_tires",
+      "rims",
+      "headlights",
+      "taillights",
+      "grille_trim"
+    ],
+    "compression": "EXT_meshopt_compression",
+    "texture_format": "webp",
+    "max_texture_px": 1024,
+    "models_repo": "https://github.com/JayroldSoriano/garahe-models",
+    "models_repo_folder": "v3",
+    "served_from": "/models/fleet/v3/"
+  },
+  "field_notes": {
+    "year_range": "Philippine sale years. end is null while still on sale. Ranges overlap in changeover years, so the owner has to pick the body, year alone is not enough.",
+    "dimensions_m": "Body only, mirrors not included.",
+    "status": "planned, in_progress, ready or existing_file (already on the site before this catalog).",
+    "build_order": "Suggested order for the cars still to be made; null when a file exists.",
+    "styling_cues": "Taken from the listed sources.",
+    "cues_to_check_in_photos": "General description not taken from a source. Check against reference photos before modelling."
+  },
+  "vehicles": [
+    {
+      "id": "toyota-vios-gen3-2020",
+      "make": "Toyota",
+      "model": "Vios",
+      "generation_label": "Gen 3, second facelift",
+      "chassis_code": "XP150",
+      "nickname": null,
+      "year_range": {
+        "start": 2020,
+        "end": 2025
+      },
+      "category": "Sedan",
+      "rental_group": "economy_sedan",
+      "priority_tier": 1,
+      "build_order": 1,
+      "dimensions_m": {
+        "length": 4.42,
+        "width": 1.73,
+        "height": 1.475,
+        "wheelbase": 2.55
+      },
+      "asset_filename": "toyota-vios-gen3-2020.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Redesigned front bumper and grille, blending the earlier Gen 3 with the Corolla Altis face",
+        "Fog lamp housings are trapezoids angled inward",
+        "Top trims: dual-lens LED headlamps, gloss black accents, grille chrome strip that runs into the headlights",
+        "Sides and rear practically the same as the 2018 car"
+      ],
+      "cues_to_check_in_photos": [
+        "Short three-box sedan, tall roof, rising belt line, 15-inch wheels"
+      ],
+      "unconfirmed": [],
+      "notes": "Most useful first build: the Vios appears in nearly every fleet list read, and these years are the ones renting now. Reuse its body for toyota-vios-gen3-2018 (new nose only).",
+      "sources": [
+        "https://www.carmudi.com.ph/journal/2019-vs-2020-toyota-vios-whats-the-difference/",
+        "https://www.carguide.ph/2020/07/heres-2020-toyota-vios-before-youre.html",
+        "https://en.wikipedia.org/wiki/Toyota_Vios",
+        "https://www.topgear.com.ph/features/feature-articles/2024-toyota-vios-honda-city-size-comparo-a2588-20240711"
+      ]
+    },
+    {
+      "id": "toyota-vios-gen3-2018",
+      "make": "Toyota",
+      "model": "Vios",
+      "generation_label": "Gen 3, first facelift",
+      "chassis_code": "XP150",
+      "nickname": "Joker",
+      "year_range": {
+        "start": 2018,
+        "end": 2020
+      },
+      "category": "Sedan",
+      "rental_group": "economy_sedan",
+      "priority_tier": 1,
+      "build_order": 2,
+      "dimensions_m": {
+        "length": 4.425,
+        "width": 1.73,
+        "height": 1.475,
+        "wheelbase": 2.55
+      },
+      "asset_filename": "toyota-vios-gen3-2018.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Large, wide front opening described as a \"Joker-like grin\"",
+        "Sweeping headlights, new hood with lines from windshield to headlights",
+        "Broader trunk lid, slimmer taillights, smoother rear bumper",
+        "No outer panel shared with the 2013 car although the chassis is the same"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "Height is listed as both 1.475 and 1.500 m; 1.475 used"
+      ],
+      "notes": "Joker: informal nickname, seen in seller listings and reader comments, not used by the maker. One review ties the look to a Joker grin.",
+      "sources": [
+        "https://www.autoindustriya.com/car-reviews/2019-toyota-vios-1-3j.html",
+        "https://www.carguide.ph/2020/07/heres-2020-toyota-vios-before-youre.html",
+        "https://www.vehiclesizes.com/cars/toyota/vios/"
+      ]
+    },
+    {
+      "id": "toyota-vios-gen3-2013",
+      "make": "Toyota",
+      "model": "Vios",
+      "generation_label": "Gen 3",
+      "chassis_code": "XP150",
+      "nickname": "Superman",
+      "year_range": {
+        "start": 2013,
+        "end": 2018
+      },
+      "category": "Sedan",
+      "rental_group": "economy_sedan",
+      "priority_tier": 1,
+      "build_order": 3,
+      "dimensions_m": {
+        "length": 4.41,
+        "width": 1.7,
+        "height": 1.475,
+        "wheelbase": 2.55
+      },
+      "asset_filename": "toyota-vios-gen3-2013.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Third-generation body launched in the Philippines in July 2013"
+      ],
+      "cues_to_check_in_photos": [
+        "Chrome V-shaped upper grille meeting angular headlights, wide trapezoid lower grille",
+        "Simple door panels with one shoulder crease"
+      ],
+      "unconfirmed": [],
+      "notes": "Superman: informal nickname, seen in seller listings and reader comments, not used by the maker.",
+      "sources": [
+        "https://www.autoindustriya.com/auto-industry-news/specifications-for-the-2013-toyota-vios.html",
+        "https://en.wikipedia.org/wiki/Toyota_Vios"
+      ]
+    },
+    {
+      "id": "mitsubishi-mirage-g4-2021",
+      "make": "Mitsubishi",
+      "model": "Mirage G4",
+      "generation_label": "Gen 1, Dynamic Shield facelift",
+      "chassis_code": "A10",
+      "nickname": null,
+      "year_range": {
+        "start": 2021,
+        "end": 2025
+      },
+      "category": "Sedan",
+      "rental_group": "economy_sedan",
+      "priority_tier": 1,
+      "build_order": 4,
+      "dimensions_m": {
+        "length": 4.305,
+        "width": 1.67,
+        "height": 1.515,
+        "wheelbase": 2.55
+      },
+      "asset_filename": "mitsubishi-mirage-g4-2021.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Dynamic Shield front face",
+        "Sharper headlamps and hood",
+        "More angular rear bumper with vertical rear reflectors"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": "The existing mirage.glb is the hatchback and must not be used for the G4.",
+      "sources": [
+        "https://philkotse.com/market-news/mitsubishi-mirage-g4-old-vs-new-comparison-11224"
+      ]
+    },
+    {
+      "id": "toyota-vios-gen4-2025",
+      "make": "Toyota",
+      "model": "Vios Ativ",
+      "generation_label": "Gen 4",
+      "chassis_code": "AC100",
+      "nickname": null,
+      "year_range": {
+        "start": 2025,
+        "end": null
+      },
+      "category": "Sedan",
+      "rental_group": "economy_sedan",
+      "priority_tier": 1,
+      "build_order": 5,
+      "dimensions_m": {
+        "length": 4.425,
+        "width": 1.74,
+        "height": 1.48,
+        "wheelbase": 2.62
+      },
+      "asset_filename": "toyota-vios-gen4-2025.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Fastback-like roof sloping into a short tail",
+        "Keeps the Vios emblem"
+      ],
+      "cues_to_check_in_photos": [
+        "Slim LED headlights with a wide lower grille",
+        "Full-width rear light signature on upper trims"
+      ],
+      "unconfirmed": [],
+      "notes": "Sold in the Philippines as \"Ativ\" or \"Vios Ativ\" from October 2025. Show that name to owners.",
+      "sources": [
+        "https://www.autoindustriya.com/auto-industry-news/specs-features-all-you-need-to-know-about-2026-toyota-vios-ativ.html",
+        "https://en.wikipedia.org/wiki/Toyota_Vios"
+      ]
+    },
+    {
+      "id": "honda-city-gen7-2023",
+      "make": "Honda",
+      "model": "City",
+      "generation_label": "Gen 7, facelift",
+      "chassis_code": "GN",
+      "nickname": null,
+      "year_range": {
+        "start": 2023,
+        "end": 2026
+      },
+      "category": "Sedan",
+      "rental_group": "economy_sedan",
+      "priority_tier": 1,
+      "build_order": 6,
+      "dimensions_m": {
+        "length": 4.589,
+        "width": 1.748,
+        "height": 1.467,
+        "wheelbase": 2.6
+      },
+      "asset_filename": "honda-city-gen7-2023.glb",
+      "status": "planned",
+      "styling_cues": [
+        "RS: full LED headlights, sport grille, 16-inch black alloys"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "Length is listed as 4.580 or 4.589 m by variant and source"
+      ],
+      "notes": "Honda counts this as the seventh generation; some local press calls it the fifth. Another facelift went on sale in October 2026.",
+      "sources": [
+        "https://www.topgear.com.ph/features/feature-articles/honda-city-2024-ph-prices-specs-a4354-20230713",
+        "https://www.topgear.com.ph/features/feature-articles/2024-toyota-vios-honda-city-size-comparo-a2588-20240711"
+      ]
+    },
+    {
+      "id": "honda-city-gen7-2020",
+      "make": "Honda",
+      "model": "City",
+      "generation_label": "Gen 7",
+      "chassis_code": "GN",
+      "nickname": null,
+      "year_range": {
+        "start": 2020,
+        "end": 2023
+      },
+      "category": "Sedan",
+      "rental_group": "economy_sedan",
+      "priority_tier": 2,
+      "build_order": 17,
+      "dimensions_m": {
+        "length": 4.553,
+        "width": 1.748,
+        "height": 1.467,
+        "wheelbase": 2.6
+      },
+      "asset_filename": "honda-city-gen7-2020.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Longer, wider and lower than the car it replaced"
+      ],
+      "cues_to_check_in_photos": [
+        "Solid wing-shaped chrome bar above a thin grille",
+        "Long hood line, LED taillights with a rectangular signature"
+      ],
+      "unconfirmed": [],
+      "notes": null,
+      "sources": [
+        "https://www.autoindustriya.com/auto-industry-news/side-by-side-spec-check-2020-vs-2021-honda-city-sedan.html",
+        "https://en.wikipedia.org/wiki/Honda_City"
+      ]
+    },
+    {
+      "id": "honda-city-gen6-2014",
+      "make": "Honda",
+      "model": "City",
+      "generation_label": "Gen 6",
+      "chassis_code": "GM6",
+      "nickname": null,
+      "year_range": {
+        "start": 2014,
+        "end": 2020
+      },
+      "category": "Sedan",
+      "rental_group": "economy_sedan",
+      "priority_tier": 2,
+      "build_order": 18,
+      "dimensions_m": {
+        "length": 4.44,
+        "width": 1.695,
+        "height": 1.477,
+        "wheelbase": 2.6
+      },
+      "asset_filename": "honda-city-gen6-2014.glb",
+      "status": "planned",
+      "styling_cues": [
+        "2017 facelift: daytime running lights across the range, LED headlights on upper trims"
+      ],
+      "cues_to_check_in_photos": [
+        "Solid wing-shaped chrome bar joining the headlights",
+        "Strong upper door crease rising to the tail"
+      ],
+      "unconfirmed": [
+        "Width is listed as 1.694 or 1.695 m"
+      ],
+      "notes": "Model the 2017 to 2020 face, the newer and likelier one in fleets.",
+      "sources": [
+        "https://www.zigwheels.ph/new-cars/honda/city-2014-2022/1-5-e-mt",
+        "https://www.autoindustriya.com/auto-industry-news/side-by-side-spec-check-2020-vs-2021-honda-city-sedan.html",
+        "https://en.wikipedia.org/wiki/Honda_City"
+      ]
+    },
+    {
+      "id": "mitsubishi-mirage-g4-2013",
+      "make": "Mitsubishi",
+      "model": "Mirage G4",
+      "generation_label": "Gen 1",
+      "chassis_code": "A10",
+      "nickname": null,
+      "year_range": {
+        "start": 2013,
+        "end": 2021
+      },
+      "category": "Sedan",
+      "rental_group": "economy_sedan",
+      "priority_tier": 2,
+      "build_order": 19,
+      "dimensions_m": {
+        "length": 4.305,
+        "width": 1.67,
+        "height": 1.515,
+        "wheelbase": 2.55
+      },
+      "asset_filename": "mitsubishi-mirage-g4-2013.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Narrow sedan on the same 2.550 m wheelbase as the facelift"
+      ],
+      "cues_to_check_in_photos": [
+        "Rounded nose with a thin upper grille and large plain headlights"
+      ],
+      "unconfirmed": [
+        "Early cars are listed at 4.245 m long, later ones at 4.305 m; 4.305 used"
+      ],
+      "notes": null,
+      "sources": [
+        "https://www.autoindustriya.com/auto-industry-news/measuring-up-the-upcoming-2014-mitsubishi-mirage-g4.html",
+        "https://philkotse.com/market-news/mitsubishi-mirage-g4-old-vs-new-comparison-11224"
+      ]
+    },
+    {
+      "id": "hyundai-accent-gen5-2018",
+      "make": "Hyundai",
+      "model": "Accent",
+      "generation_label": "Gen 5",
+      "chassis_code": "HC",
+      "nickname": null,
+      "year_range": {
+        "start": 2018,
+        "end": 2022
+      },
+      "category": "Sedan",
+      "rental_group": "economy_sedan",
+      "priority_tier": 2,
+      "build_order": 20,
+      "dimensions_m": {
+        "length": 4.44,
+        "width": 1.729,
+        "height": 1.45,
+        "wheelbase": 2.6
+      },
+      "asset_filename": "hyundai-accent-gen5-2018.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Cascading grille",
+        "Satin chrome trim where the fog lamps were",
+        "Narrower headlights",
+        "Fastback-like roof"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "Length: one source says 4.440 m, another says 30 mm longer than before, which gives about 4.400 m"
+      ],
+      "notes": null,
+      "sources": [
+        "https://www.zigwheels.ph/new-cars/hyundai/accent/specifications",
+        "https://en.wikipedia.org/wiki/Hyundai_Accent"
+      ]
+    },
+    {
+      "id": "hyundai-accent-gen4-2011",
+      "make": "Hyundai",
+      "model": "Accent",
+      "generation_label": "Gen 4",
+      "chassis_code": "RB",
+      "nickname": null,
+      "year_range": {
+        "start": 2010,
+        "end": 2018
+      },
+      "category": "Sedan",
+      "rental_group": "economy_sedan",
+      "priority_tier": 2,
+      "build_order": 21,
+      "dimensions_m": {
+        "length": 4.37,
+        "width": 1.7,
+        "height": 1.45,
+        "wheelbase": 2.57
+      },
+      "asset_filename": "hyundai-accent-gen4-2011.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Flowing body creases (\"Fluidic Sculpture\")",
+        "Eagle-eye headlights",
+        "Boomerang-shaped fog lamps"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": "2014 update added projector headlamps. Production years overlap with the Gen 5 in 2018.",
+      "sources": [
+        "https://www.autoindustriya.com/auto-industry-news/hyundai-debuts-all-new-2011-accent.html",
+        "https://en.wikipedia.org/wiki/Hyundai_Accent"
+      ]
+    },
+    {
+      "id": "honda-city-gen7-2026",
+      "make": "Honda",
+      "model": "City",
+      "generation_label": "Gen 7, second facelift",
+      "chassis_code": "GN",
+      "nickname": null,
+      "year_range": {
+        "start": 2026,
+        "end": null
+      },
+      "category": "Sedan",
+      "rental_group": "economy_sedan",
+      "priority_tier": 3,
+      "build_order": 35,
+      "dimensions_m": {
+        "length": 4.595,
+        "width": 1.748,
+        "height": 1.467,
+        "wheelbase": 2.6
+      },
+      "asset_filename": "honda-city-gen7-2026.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Connected headlight design",
+        "Clear taillight lenses",
+        "New rear bumper and 16-inch wheels"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "All four dimensions: the only page read mixes this model with the 2024 RS"
+      ],
+      "notes": "New, so still rare in fleets.",
+      "sources": [
+        "https://www.autoindustriya.com/auto-industry-news/honda-cars-ph-launches-new-look-city-city-hatchback.html",
+        "https://en.wikipedia.org/wiki/Honda_City"
+      ]
+    },
+    {
+      "id": "toyota-vios-gen2-2007",
+      "make": "Toyota",
+      "model": "Vios",
+      "generation_label": "Gen 2",
+      "chassis_code": "XP90",
+      "nickname": "Batman",
+      "year_range": {
+        "start": 2007,
+        "end": 2013
+      },
+      "category": "Sedan",
+      "rental_group": "economy_sedan",
+      "priority_tier": 3,
+      "build_order": 36,
+      "dimensions_m": {
+        "length": 4.3,
+        "width": 1.7,
+        "height": 1.46,
+        "wheelbase": 2.55
+      },
+      "asset_filename": "toyota-vios-gen2-2007.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Larger than the first Vios, in effect the sedan version of the Yaris hatchback"
+      ],
+      "cues_to_check_in_photos": [
+        "Rounded nose, headlights swept back into the fenders"
+      ],
+      "unconfirmed": [],
+      "notes": "Batman: informal nickname, seen in seller listings and reader comments, not used by the maker. Mostly older, cheaper rental units.",
+      "sources": [
+        "https://www.autoindustriya.com/auto-industry-news/specifications-for-the-2013-toyota-vios.html",
+        "https://en.wikipedia.org/wiki/Toyota_Vios"
+      ]
+    },
+    {
+      "id": "toyota-innova-gen2-2021",
+      "make": "Toyota",
+      "model": "Innova",
+      "generation_label": "Gen 2, facelift",
+      "chassis_code": "AN140",
+      "nickname": null,
+      "year_range": {
+        "start": 2021,
+        "end": null
+      },
+      "category": "MPV",
+      "rental_group": "mpv",
+      "priority_tier": 1,
+      "build_order": 7,
+      "dimensions_m": {
+        "length": 4.735,
+        "width": 1.83,
+        "height": 1.795,
+        "wheelbase": 2.75
+      },
+      "asset_filename": "toyota-innova-gen2-2021.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Reworked front bumper and grille",
+        "New wheels on E and G trims"
+      ],
+      "cues_to_check_in_photos": [
+        "Bolder hexagonal grille outline, triangular lower corner trim"
+      ],
+      "unconfirmed": [],
+      "notes": "The app now shows the Zenix file for every Innova, so a 2023 Innova 2.8 is shown with the wrong body.",
+      "sources": [
+        "https://content.toyota.com.ph/uploads/vehicles/16/001_16_1750750640344_000.pdf",
+        "https://www.zigwheels.ph/compare-cars/toyota-innova-vs-toyota-zenix",
+        "https://en.wikipedia.org/wiki/Toyota_Innova"
+      ]
+    },
+    {
+      "id": "toyota-innova-gen2-2016",
+      "make": "Toyota",
+      "model": "Innova",
+      "generation_label": "Gen 2",
+      "chassis_code": "AN140",
+      "nickname": null,
+      "year_range": {
+        "start": 2016,
+        "end": 2021
+      },
+      "category": "MPV",
+      "rental_group": "mpv",
+      "priority_tier": 1,
+      "build_order": 8,
+      "dimensions_m": {
+        "length": 4.735,
+        "width": 1.83,
+        "height": 1.795,
+        "wheelbase": 2.75
+      },
+      "asset_filename": "toyota-innova-gen2-2016.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Large hexagonal grille with two thick chrome slats that run into the headlights",
+        "LED daytime lights in the headlamps",
+        "Sculpted sides, 16-inch wheels"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": null,
+      "sources": [
+        "https://content.toyota.com.ph/uploads/vehicles/16/001_16_1750750640344_000.pdf",
+        "https://www.zigwheels.ph/compare-cars/toyota-innova-vs-toyota-zenix",
+        "https://en.wikipedia.org/wiki/Toyota_Innova"
+      ]
+    },
+    {
+      "id": "mitsubishi-xpander-2022",
+      "make": "Mitsubishi",
+      "model": "Xpander",
+      "generation_label": "Gen 1, facelift",
+      "chassis_code": "NC",
+      "nickname": null,
+      "year_range": {
+        "start": 2022,
+        "end": 2025
+      },
+      "category": "MPV",
+      "rental_group": "mpv",
+      "priority_tier": 1,
+      "build_order": 9,
+      "dimensions_m": {
+        "length": 4.595,
+        "width": 1.75,
+        "height": 1.75,
+        "wheelbase": 2.775
+      },
+      "asset_filename": "mitsubishi-xpander-2022.glb",
+      "status": "planned",
+      "styling_cues": [
+        "T-shaped headlights",
+        "Redesigned front and rear",
+        "17-inch wheels"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": null,
+      "sources": [
+        "https://www.topgear.com.ph/features/feature-articles/spec-sheet-brawl-mitsubishi-xpander-toyota-avanza-a4354-20220310",
+        "https://en.wikipedia.org/wiki/Mitsubishi_Xpander"
+      ]
+    },
+    {
+      "id": "toyota-avanza-gen3-2022",
+      "make": "Toyota",
+      "model": "Avanza",
+      "generation_label": "Gen 3",
+      "chassis_code": "W100",
+      "nickname": null,
+      "year_range": {
+        "start": 2022,
+        "end": null
+      },
+      "category": "MPV",
+      "rental_group": "mpv",
+      "priority_tier": 1,
+      "build_order": 10,
+      "dimensions_m": {
+        "length": 4.395,
+        "width": 1.73,
+        "height": 1.7,
+        "wheelbase": 2.75
+      },
+      "asset_filename": "toyota-avanza-gen3-2022.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Split LED headlamps, slim lights above a wide grille",
+        "Rear spoiler",
+        "15 or 16-inch wheels"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "Height varies by trim: 1.665, 1.690 or 1.700 m"
+      ],
+      "notes": null,
+      "sources": [
+        "https://www.topgear.com.ph/features/feature-articles/2022-toyota-avanza-size-comparo-a2588-20220307",
+        "https://en.wikipedia.org/wiki/Toyota_Avanza"
+      ]
+    },
+    {
+      "id": "toyota-veloz-2022",
+      "make": "Toyota",
+      "model": "Veloz",
+      "generation_label": "Gen 3 (first sold as its own model)",
+      "chassis_code": "W100",
+      "nickname": null,
+      "year_range": {
+        "start": 2022,
+        "end": null
+      },
+      "category": "MPV",
+      "rental_group": "mpv",
+      "priority_tier": 1,
+      "build_order": 11,
+      "dimensions_m": {
+        "length": 4.475,
+        "width": 1.775,
+        "height": 1.7,
+        "wheelbase": 2.75
+      },
+      "asset_filename": "toyota-veloz-2022.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Larger headlamps and a larger hexagonal grille with Y-shaped inserts",
+        "Black over-fenders, fitted only to Philippine cars",
+        "LED light bar across the tail",
+        "17-inch wheels"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": "Shares its basic body panels with the Avanza Gen 3, so start from that file. 1.775 m is the Philippine width with over-fenders; Wikipedia lists 1.750 m.",
+      "sources": [
+        "https://www.topgear.com.ph/news/car-news/2022-toyota-veloz-ph-launch-a4354-20220429",
+        "https://www.carguide.ph/2022/04/2022-toyota-veloz-is-for-filipino.html",
+        "https://www.zigwheels.ph/car-feature-stories/terrific-toyota-twins-spec-checking-the-avanza-and-veloz",
+        "https://en.wikipedia.org/wiki/Toyota_Avanza"
+      ]
+    },
+    {
+      "id": "toyota-innova-gen3-2023",
+      "make": "Toyota",
+      "model": "Zenix",
+      "generation_label": "Gen 3",
+      "chassis_code": "AG10",
+      "nickname": null,
+      "year_range": {
+        "start": 2023,
+        "end": null
+      },
+      "category": "MPV",
+      "rental_group": "mpv",
+      "priority_tier": 1,
+      "build_order": null,
+      "dimensions_m": {
+        "length": 4.755,
+        "width": 1.845,
+        "height": 1.79,
+        "wheelbase": 2.85
+      },
+      "asset_filename": "innova.glb",
+      "status": "existing_file",
+      "styling_cues": [
+        "Crossover-like stance"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "One source lists 1.850 x 1.795 m for width and height"
+      ],
+      "notes": "Covered by the file already on the site. Sold here as \"Zenix\".",
+      "sources": [
+        "https://www.zigwheels.ph/compare-cars/toyota-innova-vs-toyota-zenix",
+        "https://en.wikipedia.org/wiki/Toyota_Innova"
+      ]
+    },
+    {
+      "id": "mitsubishi-xpander-2018",
+      "make": "Mitsubishi",
+      "model": "Xpander",
+      "generation_label": "Gen 1",
+      "chassis_code": "NC",
+      "nickname": null,
+      "year_range": {
+        "start": 2018,
+        "end": 2022
+      },
+      "category": "MPV",
+      "rental_group": "mpv",
+      "priority_tier": 2,
+      "build_order": 22,
+      "dimensions_m": {
+        "length": 4.475,
+        "width": 1.75,
+        "height": 1.7,
+        "wheelbase": 2.775
+      },
+      "asset_filename": "mitsubishi-xpander-2018.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Thin daytime lights up high with the main headlamps set low in the bumper",
+        "Dynamic Shield front face"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": null,
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mitsubishi_Xpander"
+      ]
+    },
+    {
+      "id": "toyota-avanza-gen2-2012",
+      "make": "Toyota",
+      "model": "Avanza",
+      "generation_label": "Gen 2",
+      "chassis_code": "F650",
+      "nickname": null,
+      "year_range": {
+        "start": 2012,
+        "end": 2022
+      },
+      "category": "MPV",
+      "rental_group": "mpv",
+      "priority_tier": 2,
+      "build_order": 23,
+      "dimensions_m": {
+        "length": 4.19,
+        "width": 1.66,
+        "height": 1.695,
+        "wheelbase": 2.655
+      },
+      "asset_filename": "toyota-avanza-gen2-2012.glb",
+      "status": "planned",
+      "styling_cues": [
+        "2019 facelift: split headlights and taillights extended sideways"
+      ],
+      "cues_to_check_in_photos": [
+        "Narrow, tall body with a short hood"
+      ],
+      "unconfirmed": [],
+      "notes": "Model the 2019 to 2022 face first; the 2012 and 2015 faces differ at the nose.",
+      "sources": [
+        "https://www.autodeal.com.ph/articles/car-reviews/2019-toyota-avanza-1-5-review",
+        "https://en.wikipedia.org/wiki/Toyota_Avanza"
+      ]
+    },
+    {
+      "id": "toyota-innova-gen1-2005",
+      "make": "Toyota",
+      "model": "Innova",
+      "generation_label": "Gen 1",
+      "chassis_code": "AN40",
+      "nickname": null,
+      "year_range": {
+        "start": 2005,
+        "end": 2016
+      },
+      "category": "MPV",
+      "rental_group": "mpv",
+      "priority_tier": 2,
+      "build_order": 24,
+      "dimensions_m": {
+        "length": 4.585,
+        "width": 1.765,
+        "height": 1.76,
+        "wheelbase": 2.75
+      },
+      "asset_filename": "toyota-innova-gen1-2005.glb",
+      "status": "planned",
+      "styling_cues": [
+        "2012 facelift: new bumper, headlamps and taillamps",
+        "2014 facelift: new front bumper and tailgate trim"
+      ],
+      "cues_to_check_in_photos": [
+        "Rounded one-piece nose, tall vertical taillights"
+      ],
+      "unconfirmed": [
+        "Launch cars are listed at 4.555 x 1.770 x 1.750 m; the later facelift size is used"
+      ],
+      "notes": "Model the 2012 to 2016 face, the one still renting.",
+      "sources": [
+        "https://www.zigwheels.ph/compare-cars/toyota-innova-vs-toyota-zenix",
+        "https://en.wikipedia.org/wiki/Toyota_Innova",
+        "https://www.vehiclesizes.com/cars/toyota/innova/"
+      ]
+    },
+    {
+      "id": "mitsubishi-xpander-2025",
+      "make": "Mitsubishi",
+      "model": "Xpander",
+      "generation_label": "Gen 1, second facelift",
+      "chassis_code": "NC",
+      "nickname": null,
+      "year_range": {
+        "start": 2025,
+        "end": null
+      },
+      "category": "MPV",
+      "rental_group": "mpv",
+      "priority_tier": 2,
+      "build_order": 25,
+      "dimensions_m": {
+        "length": 4.595,
+        "width": 1.75,
+        "height": 1.75,
+        "wheelbase": 2.775
+      },
+      "asset_filename": "mitsubishi-xpander-2025.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Satin chrome accent above the grille",
+        "Sharper LED daytime lights",
+        "Solid upper grille with a fine mesh below",
+        "10-spoke 17-inch wheels"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": "Can start from the finished 2022 Xpander body.",
+      "sources": [
+        "https://www.carguide.ph/2025/08/2026-mitsubishi-xpander-is-now-bolder.html"
+      ]
+    },
+    {
+      "id": "toyota-fortuner-gen2-2020",
+      "make": "Toyota",
+      "model": "Fortuner",
+      "generation_label": "Gen 2, facelift",
+      "chassis_code": "AN150",
+      "nickname": null,
+      "year_range": {
+        "start": 2020,
+        "end": null
+      },
+      "category": "SUV",
+      "rental_group": "suv_pickup",
+      "priority_tier": 1,
+      "build_order": null,
+      "dimensions_m": {
+        "length": 4.795,
+        "width": 1.855,
+        "height": 1.835,
+        "wheelbase": 2.745
+      },
+      "asset_filename": "fortuner.glb",
+      "status": "existing_file",
+      "styling_cues": [
+        "Chrome slats replaced by a wave-like grille pattern",
+        "Sharper front bumper, LED headlights"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": "Covered by the file already on the site, and its paint can be recoloured.",
+      "sources": [
+        "https://content.toyota.com.ph/uploads/vehicles/29/001_29_1777882967008_000.pdf",
+        "https://en.wikipedia.org/wiki/Toyota_Fortuner"
+      ]
+    },
+    {
+      "id": "toyota-hilux-gen8-2020",
+      "make": "Toyota",
+      "model": "Hilux",
+      "generation_label": "Gen 8, facelift",
+      "chassis_code": "AN120",
+      "nickname": null,
+      "year_range": {
+        "start": 2020,
+        "end": 2026
+      },
+      "category": "Pickup",
+      "rental_group": "suv_pickup",
+      "priority_tier": 1,
+      "build_order": null,
+      "dimensions_m": {
+        "length": 5.325,
+        "width": 1.855,
+        "height": 1.815,
+        "wheelbase": 3.085
+      },
+      "asset_filename": "hilux.glb",
+      "status": "existing_file",
+      "styling_cues": [
+        "Wide trapezoid grille",
+        "Slimmer headlights with a daytime light",
+        "Square fog lamp covers, revised LED taillights",
+        "Conquest: over-fenders and sports bar"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "Conquest is listed larger: 5.325 x 1.900 x 1.845 m"
+      ],
+      "notes": "Covered by the file already on the site, and its paint can be recoloured. The file has no Conquest body kit confirmed.",
+      "sources": [
+        "https://www.carmudi.com.ph/journal/2021-toyota-hilux-the-13-variants-in-detail",
+        "https://en.wikipedia.org/wiki/Toyota_Hilux"
+      ]
+    },
+    {
+      "id": "toyota-fortuner-gen2-2016",
+      "make": "Toyota",
+      "model": "Fortuner",
+      "generation_label": "Gen 2",
+      "chassis_code": "AN150",
+      "nickname": null,
+      "year_range": {
+        "start": 2016,
+        "end": 2020
+      },
+      "category": "SUV",
+      "rental_group": "suv_pickup",
+      "priority_tier": 1,
+      "build_order": 12,
+      "dimensions_m": {
+        "length": 4.795,
+        "width": 1.855,
+        "height": 1.835,
+        "wheelbase": 2.745
+      },
+      "asset_filename": "toyota-fortuner-gen2-2016.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Chrome slats across the grille"
+      ],
+      "cues_to_check_in_photos": [
+        "Slim headlights, thick chrome trim sweeping down the bumper",
+        "Rear side window kicks up sharply"
+      ],
+      "unconfirmed": [],
+      "notes": null,
+      "sources": [
+        "https://content.toyota.com.ph/uploads/vehicles/8/001_8_1580863075348_000.pdf",
+        "https://en.wikipedia.org/wiki/Toyota_Fortuner"
+      ]
+    },
+    {
+      "id": "mitsubishi-montero-sport-gen3-2019",
+      "make": "Mitsubishi",
+      "model": "Montero Sport",
+      "generation_label": "Gen 3, facelift",
+      "chassis_code": "KR",
+      "nickname": null,
+      "year_range": {
+        "start": 2019,
+        "end": 2024
+      },
+      "category": "SUV",
+      "rental_group": "suv_pickup",
+      "priority_tier": 1,
+      "build_order": 13,
+      "dimensions_m": {
+        "length": 4.825,
+        "width": 1.815,
+        "height": 1.835,
+        "wheelbase": 2.8
+      },
+      "asset_filename": "mitsubishi-montero-sport-gen3-2019.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Two-level headlights",
+        "Fog lamps moved down into the bumper, chunkier grille",
+        "Shorter, darker taillights"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "Another source repeats the 2016 size (4.785 x 1.805 m length and height)"
+      ],
+      "notes": null,
+      "sources": [
+        "https://www.zigwheels.ph/new-cars/mitsubishi/montero-sport/specifications",
+        "https://en.wikipedia.org/wiki/Mitsubishi_Pajero_Sport"
+      ]
+    },
+    {
+      "id": "mitsubishi-montero-sport-gen3-2024",
+      "make": "Mitsubishi",
+      "model": "Montero Sport",
+      "generation_label": "Gen 3, second facelift",
+      "chassis_code": "KR",
+      "nickname": null,
+      "year_range": {
+        "start": 2024,
+        "end": null
+      },
+      "category": "SUV",
+      "rental_group": "suv_pickup",
+      "priority_tier": 2,
+      "build_order": 26,
+      "dimensions_m": {
+        "length": 4.825,
+        "width": 1.815,
+        "height": 1.835,
+        "wheelbase": 2.8
+      },
+      "asset_filename": "mitsubishi-montero-sport-gen3-2024.glb",
+      "status": "planned",
+      "styling_cues": [
+        "New grille, lit on the top trims",
+        "Reshaped bumpers",
+        "18-inch turbine-style wheels"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "Dimensions are carried over from the 2019 car; no source confirmed them for the 2024 update"
+      ],
+      "notes": null,
+      "sources": [
+        "https://www.topgear.com.ph/news/car-news/mitsubishi-montero-sport-2024-bims-a2619-20240401",
+        "https://www.zigwheels.ph/new-cars/mitsubishi/montero-sport/specifications"
+      ]
+    },
+    {
+      "id": "mitsubishi-montero-sport-gen3-2016",
+      "make": "Mitsubishi",
+      "model": "Montero Sport",
+      "generation_label": "Gen 3",
+      "chassis_code": "KR",
+      "nickname": null,
+      "year_range": {
+        "start": 2016,
+        "end": 2019
+      },
+      "category": "SUV",
+      "rental_group": "suv_pickup",
+      "priority_tier": 2,
+      "build_order": 27,
+      "dimensions_m": {
+        "length": 4.785,
+        "width": 1.815,
+        "height": 1.805,
+        "wheelbase": 2.8
+      },
+      "asset_filename": "mitsubishi-montero-sport-gen3-2016.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Dynamic Shield front face",
+        "Long vertical LED taillights running down into the bumper",
+        "Slim side windows"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": null,
+      "sources": [
+        "https://www.autoindustriya.com/auto-industry-news/full-specs-for-ph-2016-mitsubishi-montero-sport-revealed.html",
+        "https://en.wikipedia.org/wiki/Mitsubishi_Pajero_Sport"
+      ]
+    },
+    {
+      "id": "toyota-hilux-gen8-2015",
+      "make": "Toyota",
+      "model": "Hilux",
+      "generation_label": "Gen 8",
+      "chassis_code": "AN120",
+      "nickname": null,
+      "year_range": {
+        "start": 2015,
+        "end": 2020
+      },
+      "category": "Pickup",
+      "rental_group": "suv_pickup",
+      "priority_tier": 2,
+      "build_order": 28,
+      "dimensions_m": {
+        "length": 5.335,
+        "width": 1.855,
+        "height": 1.815,
+        "wheelbase": 3.085
+      },
+      "asset_filename": "toyota-hilux-gen8-2015.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Three-bar chrome grille with sharp headlights",
+        "Wide wheel arches and a curved rear side window",
+        "Larger taillights than the Gen 7",
+        "2018 Conquest: honeycomb grille, sports bar, 18-inch wheels"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "Length appears as 5.320, 5.330 or 5.335 m by trim; height as 1.815 or 1.820 m"
+      ],
+      "notes": null,
+      "sources": [
+        "https://www.autoindustriya.com/car-reviews/2015-toyota-hilux-2-4g-6mt.html",
+        "https://global.toyota/en/detail/7924135",
+        "https://www.autodeal.com.ph/articles/car-reviews/2018-toyota-hilux-conquest-2-8-g-4x4-at-review",
+        "https://en.wikipedia.org/wiki/Toyota_Hilux"
+      ]
+    },
+    {
+      "id": "toyota-hilux-gen9-2026",
+      "make": "Toyota",
+      "model": "Hilux",
+      "generation_label": "Gen 9",
+      "chassis_code": "AN220",
+      "nickname": null,
+      "year_range": {
+        "start": 2026,
+        "end": null
+      },
+      "category": "Pickup",
+      "rental_group": "suv_pickup",
+      "priority_tier": 2,
+      "build_order": 29,
+      "dimensions_m": {
+        "length": 5.32,
+        "width": 1.885,
+        "height": 1.815,
+        "wheelbase": 3.085
+      },
+      "asset_filename": "toyota-hilux-gen9-2026.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Thin LED headlights joined by a bar with TOYOTA lettering",
+        "Hexagon-pattern grille",
+        "Black fender flares",
+        "Small side step behind the rear wheel, new taillights"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "Dimensions are for the Thai version; no Philippine figure was confirmed"
+      ],
+      "notes": "On sale here since July 2026, so still rare in fleets.",
+      "sources": [
+        "https://www.topgear.com.ph/features/feature-articles/toyota-hilux-ford-ranger-2026-size-comparo-a2588-20260209",
+        "https://mag.toyota.co.uk/intro-9g-hilux/",
+        "https://paultan.org/research/toyota/hilux/an220an230/ev-2026/",
+        "https://en.wikipedia.org/wiki/Toyota_Hilux"
+      ]
+    },
+    {
+      "id": "mitsubishi-montero-sport-gen2-2008",
+      "make": "Mitsubishi",
+      "model": "Montero Sport",
+      "generation_label": "Gen 2",
+      "chassis_code": "KH",
+      "nickname": null,
+      "year_range": {
+        "start": 2008,
+        "end": 2016
+      },
+      "category": "SUV",
+      "rental_group": "suv_pickup",
+      "priority_tier": 3,
+      "build_order": 37,
+      "dimensions_m": {
+        "length": 4.695,
+        "width": 1.815,
+        "height": 1.84,
+        "wheelbase": 2.8
+      },
+      "asset_filename": "mitsubishi-montero-sport-gen2-2008.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Same 2.800 m wheelbase as the newer car but 9 cm shorter"
+      ],
+      "cues_to_check_in_photos": [
+        "Upright grille with large rounded headlights"
+      ],
+      "unconfirmed": [],
+      "notes": null,
+      "sources": [
+        "https://www.zigwheels.ph/new-cars/mitsubishi/montero-sport-2005-2015/gtv-4x4-at",
+        "https://en.wikipedia.org/wiki/Mitsubishi_Pajero_Sport"
+      ]
+    },
+    {
+      "id": "toyota-fortuner-gen1-2011",
+      "make": "Toyota",
+      "model": "Fortuner",
+      "generation_label": "Gen 1, second facelift",
+      "chassis_code": "AN60",
+      "nickname": null,
+      "year_range": {
+        "start": 2011,
+        "end": 2016
+      },
+      "category": "SUV",
+      "rental_group": "suv_pickup",
+      "priority_tier": 3,
+      "build_order": 38,
+      "dimensions_m": {
+        "length": 4.695,
+        "width": 1.84,
+        "height": 1.85,
+        "wheelbase": 2.75
+      },
+      "asset_filename": "toyota-fortuner-gen1-2011.glb",
+      "status": "planned",
+      "styling_cues": [
+        "New chrome grille and smoother front bumper",
+        "Projector headlamps",
+        "Larger hood air intake, new tail lamps"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "Dimensions are for the 2008 facelift; the 2011 car may be about 1 cm longer"
+      ],
+      "notes": "The Fortuner itself has been sold here since 2005.",
+      "sources": [
+        "https://www.autoindustriya.com/auto-industry-news/toyota-updates-hilux-and-fortuner-for-2012.html",
+        "https://en.wikipedia.org/wiki/Toyota_Fortuner",
+        "https://www.vehiclesizes.com/cars/toyota/fortuner/"
+      ]
+    },
+    {
+      "id": "toyota-hilux-gen7-2011",
+      "make": "Toyota",
+      "model": "Hilux",
+      "generation_label": "Gen 7, second facelift",
+      "chassis_code": "AN10",
+      "nickname": null,
+      "year_range": {
+        "start": 2011,
+        "end": 2015
+      },
+      "category": "Pickup",
+      "rental_group": "suv_pickup",
+      "priority_tier": 3,
+      "build_order": 39,
+      "dimensions_m": {
+        "length": 5.26,
+        "width": 1.835,
+        "height": 1.86,
+        "wheelbase": 3.085
+      },
+      "asset_filename": "toyota-hilux-gen7-2011.glb",
+      "status": "planned",
+      "styling_cues": [
+        "New hood, grille, headlamps and bumper from the windshield forward",
+        "New mirrors and wheels"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": "Known as Vigo. Sold here since 2005.",
+      "sources": [
+        "https://www.autoindustriya.com/auto-industry-news/toyota-updates-hilux-and-fortuner-for-2012.html",
+        "https://www.autoindustriya.com/car-reviews/2015-toyota-hilux-2-4g-6mt.html",
+        "https://en.wikipedia.org/wiki/Toyota_Hilux"
+      ]
+    },
+    {
+      "id": "toyota-hiace-commuter-gen6-2019",
+      "make": "Toyota",
+      "model": "Hiace Commuter Deluxe",
+      "generation_label": "Gen 6",
+      "chassis_code": "H300",
+      "nickname": null,
+      "year_range": {
+        "start": 2019,
+        "end": null
+      },
+      "category": "Van",
+      "rental_group": "van",
+      "priority_tier": 1,
+      "build_order": 14,
+      "dimensions_m": {
+        "length": 5.265,
+        "width": 1.95,
+        "height": 1.99,
+        "wheelbase": 3.21
+      },
+      "asset_filename": "toyota-hiace-commuter-gen6-2019.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Short nose ahead of the windshield",
+        "Big, long headlamps",
+        "Level character lines along the sides"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": null,
+      "sources": [
+        "https://content.toyota.com.ph/uploads/vehicles/26/001_26_1765770103898_000.pdf",
+        "https://www.carmudi.com.ph/journal/toyota-hiace-old-vs-new/"
+      ]
+    },
+    {
+      "id": "toyota-hiace-gl-grandia-gen6-2019",
+      "make": "Toyota",
+      "model": "Hiace GL Grandia",
+      "generation_label": "Gen 6",
+      "chassis_code": "H300",
+      "nickname": null,
+      "year_range": {
+        "start": 2019,
+        "end": null
+      },
+      "category": "Van",
+      "rental_group": "van",
+      "priority_tier": 1,
+      "build_order": 15,
+      "dimensions_m": {
+        "length": 5.265,
+        "width": 1.95,
+        "height": 1.99,
+        "wheelbase": 3.21
+      },
+      "asset_filename": "toyota-hiace-gl-grandia-gen6-2019.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Short nose ahead of the windshield",
+        "LED daytime lights and tall fog lamps"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": "Same shell as the Commuter Deluxe, so both can come from one body. The GL Grandia Tourer is a separate, longer and taller body: 5.915 x 1.950 x 2.280 m, wheelbase 3.860 m.",
+      "sources": [
+        "https://content.toyota.com.ph/uploads/vehicles/25/001_25_1765770349696_000.pdf",
+        "https://www.carmudi.com.ph/journal/toyota-hiace-old-vs-new/"
+      ]
+    },
+    {
+      "id": "toyota-hiace-commuter-gen5-2005",
+      "make": "Toyota",
+      "model": "Hiace Commuter",
+      "generation_label": "Gen 5",
+      "chassis_code": "H200",
+      "nickname": null,
+      "year_range": {
+        "start": 2005,
+        "end": null
+      },
+      "category": "Van",
+      "rental_group": "van",
+      "priority_tier": 1,
+      "build_order": 16,
+      "dimensions_m": {
+        "length": 4.695,
+        "width": 1.695,
+        "height": 1.98,
+        "wheelbase": 2.57
+      },
+      "asset_filename": "toyota-hiace-commuter-gen5-2005.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Flat nose, driver sits over the front axle",
+        "Boxy, narrow body"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": "Still sold beside the Gen 6. Model the 2014 and later face.",
+      "sources": [
+        "https://www.carmudi.com.ph/journal/toyota-hiace-old-vs-new/",
+        "https://en.wikipedia.org/wiki/Toyota_HiAce"
+      ]
+    },
+    {
+      "id": "toyota-hiace-gl-grandia-gen5-2005",
+      "make": "Toyota",
+      "model": "Hiace GL Grandia",
+      "generation_label": "Gen 5",
+      "chassis_code": "H200",
+      "nickname": null,
+      "year_range": {
+        "start": 2005,
+        "end": 2019
+      },
+      "category": "Van",
+      "rental_group": "van",
+      "priority_tier": 2,
+      "build_order": 30,
+      "dimensions_m": {
+        "length": 4.84,
+        "width": 1.88,
+        "height": 2.105,
+        "wheelbase": 2.57
+      },
+      "asset_filename": "toyota-hiace-gl-grandia-gen5-2005.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Same flat nose but wider and taller than the Commuter"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": "The Super Grandia of these years shares this body, except the longer LXV: 5.380 x 1.880 x 2.285 m, wheelbase 3.110 m.",
+      "sources": [
+        "https://www.zigwheels.ph/new-cars/toyota/hiace-2015-2018/gl-grandia-3-0-mt-monotone",
+        "https://en.wikipedia.org/wiki/Toyota_HiAce"
+      ]
+    },
+    {
+      "id": "toyota-hiace-super-grandia-gen6-2019",
+      "make": "Toyota",
+      "model": "Hiace Super Grandia",
+      "generation_label": "Gen 6",
+      "chassis_code": "H300",
+      "nickname": null,
+      "year_range": {
+        "start": 2019,
+        "end": null
+      },
+      "category": "Van",
+      "rental_group": "van",
+      "priority_tier": 2,
+      "build_order": 31,
+      "dimensions_m": {
+        "length": 5.3,
+        "width": 1.97,
+        "height": 1.99,
+        "wheelbase": 3.21
+      },
+      "asset_filename": "toyota-hiace-super-grandia-gen6-2019.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Same shell as the GL Grandia with a dressier face and trim"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": "Chauffeur-driven end of the range.",
+      "sources": [
+        "https://content.toyota.com.ph/uploads/vehicles/12/001_12_1765769406668_000.pdf",
+        "https://www.carmudi.com.ph/journal/toyota-hiace-old-vs-new/"
+      ]
+    },
+    {
+      "id": "nissan-nv350-urvan-2015",
+      "make": "Nissan",
+      "model": "NV350 Urvan",
+      "generation_label": "E26",
+      "chassis_code": "E26",
+      "nickname": null,
+      "year_range": {
+        "start": 2015,
+        "end": null
+      },
+      "category": "Van",
+      "rental_group": "van",
+      "priority_tier": 2,
+      "build_order": 32,
+      "dimensions_m": {
+        "length": 4.695,
+        "width": 1.695,
+        "height": 1.99,
+        "wheelbase": 2.555
+      },
+      "asset_filename": "nissan-nv350-urvan-2015.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Sharper halogen headlights, larger bumper and new grille than the old Urvan",
+        "Character lines along the sides, restyled side window"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": "Premium is a bigger body: 5.230 x 1.880 x 2.285 m, wheelbase 2.940 m.",
+      "sources": [
+        "https://www.carmudi.com.ph/journal/2021-nissan-nv350-urvan-the-5-variants-in-detail",
+        "https://www.autoindustriya.com/auto-industry-news/2015-nissan-nv350-urvan-formally-launched-in-ph.html"
+      ]
+    },
+    {
+      "id": "toyota-wigo-gen2-2023",
+      "make": "Toyota",
+      "model": "Wigo",
+      "generation_label": "Gen 2",
+      "chassis_code": "A350",
+      "nickname": null,
+      "year_range": {
+        "start": 2023,
+        "end": null
+      },
+      "category": "Hatchback",
+      "rental_group": "extra",
+      "priority_tier": 2,
+      "build_order": 33,
+      "dimensions_m": {
+        "length": 3.76,
+        "width": 1.665,
+        "height": 1.515,
+        "wheelbase": 2.525
+      },
+      "asset_filename": "toyota-wigo-gen2-2023.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Small five-door hatchback"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "Chassis code"
+      ],
+      "notes": "Not in the original list, but it is in most self-drive fleets read and is usually the cheapest car.",
+      "sources": [
+        "https://toyotaormoc.com/wp-content/uploads/2024/05/WIGO-2023-BROCHURE.pdf"
+      ]
+    },
+    {
+      "id": "nissan-almera-n18-2021",
+      "make": "Nissan",
+      "model": "Almera",
+      "generation_label": "N18",
+      "chassis_code": "N18",
+      "nickname": null,
+      "year_range": {
+        "start": 2021,
+        "end": null
+      },
+      "category": "Sedan",
+      "rental_group": "extra",
+      "priority_tier": 2,
+      "build_order": 34,
+      "dimensions_m": {
+        "length": 4.495,
+        "width": 1.74,
+        "height": 1.46,
+        "wheelbase": 2.62
+      },
+      "asset_filename": "nissan-almera-n18-2021.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Lower, wider and longer than the older Almera"
+      ],
+      "cues_to_check_in_photos": [
+        "V-shaped grille, kicked-up rear side window"
+      ],
+      "unconfirmed": [],
+      "notes": null,
+      "sources": [
+        "https://www.zigwheels.ph/new-cars/nissan/almera/vl-turbo-cvt",
+        "https://www.philstar.com/business/2021/10/10/2132971/nissan-unveils-new-almera-model"
+      ]
+    },
+    {
+      "id": "toyota-wigo-gen1-2014",
+      "make": "Toyota",
+      "model": "Wigo",
+      "generation_label": "Gen 1",
+      "chassis_code": "B100",
+      "nickname": null,
+      "year_range": {
+        "start": 2014,
+        "end": 2023
+      },
+      "category": "Hatchback",
+      "rental_group": "extra",
+      "priority_tier": 3,
+      "build_order": 40,
+      "dimensions_m": {
+        "length": 3.6,
+        "width": 1.6,
+        "height": 1.52,
+        "wheelbase": 2.45
+      },
+      "asset_filename": "toyota-wigo-gen1-2014.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Small five-door hatchback"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "Dimensions are for the 2014 to 2016 car; later facelifts are slightly longer",
+        "Chassis code"
+      ],
+      "notes": null,
+      "sources": [
+        "https://www.zigwheels.ph/new-cars/toyota/wigo-2014-2016/1-0-e-mt"
+      ]
+    },
+    {
+      "id": "nissan-almera-n17-2013",
+      "make": "Nissan",
+      "model": "Almera",
+      "generation_label": "N17",
+      "chassis_code": "N17",
+      "nickname": null,
+      "year_range": {
+        "start": 2013,
+        "end": 2021
+      },
+      "category": "Sedan",
+      "rental_group": "extra",
+      "priority_tier": 3,
+      "build_order": 41,
+      "dimensions_m": {
+        "length": 4.425,
+        "width": 1.695,
+        "height": 1.505,
+        "wheelbase": 2.6
+      },
+      "asset_filename": "nissan-almera-n17-2013.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Chrome or matte black grille by trim",
+        "N-Sport trims add side skirts and a lip spoiler"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [
+        "Philippine start year"
+      ],
+      "notes": null,
+      "sources": [
+        "https://www.carmudi.com.ph/journal/2021-nissan-almera-the-6-variants-in-detail"
+      ]
+    },
+    {
+      "id": "suzuki-ertiga-gen2-2019",
+      "make": "Suzuki",
+      "model": "Ertiga",
+      "generation_label": "Gen 2",
+      "chassis_code": "NC",
+      "nickname": null,
+      "year_range": {
+        "start": 2019,
+        "end": null
+      },
+      "category": "MPV",
+      "rental_group": "extra",
+      "priority_tier": 3,
+      "build_order": 42,
+      "dimensions_m": {
+        "length": 4.395,
+        "width": 1.735,
+        "height": 1.69,
+        "wheelbase": 2.74
+      },
+      "asset_filename": "suzuki-ertiga-gen2-2019.glb",
+      "status": "planned",
+      "styling_cues": [
+        "Chrome grille and garnish on GL and higher trims",
+        "Blacked-out B-pillars from GL up"
+      ],
+      "cues_to_check_in_photos": [],
+      "unconfirmed": [],
+      "notes": null,
+      "sources": [
+        "https://www.carmudi.com.ph/journal/2020-suzuki-ertiga-the-4-variants-in-detail"
+      ]
+    }
+  ]
+}

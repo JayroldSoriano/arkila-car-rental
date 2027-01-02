@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Garahe vehicle catalog",
+  "description": "Cars rented out in the Philippines, one entry per body shape, with the 3D file each one uses.",
+  "type": "object",
+  "required": ["version", "updated", "market", "asset_rules", "vehicles"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "minimum": 1 },
+    "updated": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "market": { "const": "PH" },
+    "asset_rules": { "type": "object" },
+    "field_notes": { "type": "object", "additionalProperties": { "type": "string" } },
+    "vehicles": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/vehicle" } }
+  },
+  "$defs": {
+    "strings": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "vehicle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "make", "model", "generation_label", "year_range", "category", "rental_group",
+        "priority_tier", "build_order", "dimensions_m", "asset_filename", "status",
+        "styling_cues", "unconfirmed", "sources"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Unique across the catalog." },
+        "make": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1, "description": "Name it is sold under in the Philippines." },
+        "generation_label": { "type": "string", "minLength": 1 },
+        "chassis_code": { "type": ["string", "null"] },
+        "nickname": { "type": ["string", "null"], "description": "Informal local name, not the maker's." },
+        "year_range": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "type": "integer", "minimum": 1990, "maximum": 2100 },
+            "end": { "type": ["integer", "null"], "minimum": 1990, "maximum": 2100, "description": "null while still on sale." }
+          }
+        },
+        "category": { "enum": ["Sedan", "Hatchback", "SUV", "MPV", "Pickup", "Van"], "description": "Same values as CarType in lib/types.ts." },
+        "rental_group": { "enum": ["economy_sedan", "mpv", "suv_pickup", "van", "extra"] },
+        "priority_tier": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "build_order": { "type": ["integer", "null"], "minimum": 1 },
+        "dimensions_m": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["length", "width", "height", "wheelbase"],
+          "properties": {
+            "length": { "type": "number", "minimum": 3, "maximum": 7 },
+            "width": { "type": "number", "minimum": 1.4, "maximum": 2.2 },
+            "height": { "type": "number", "minimum": 1.3, "maximum": 2.8 },
+            "wheelbase": { "type": "number", "minimum": 2, "maximum": 4.5 }
+          }
+        },
+        "asset_filename": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.glb$" },
+        "status": { "enum": ["planned", "in_progress", "ready", "existing_file"] },
+        "styling_cues": { "$ref": "#/$defs/strings", "minItems": 1 },
+        "cues_to_check_in_photos": { "$ref": "#/$defs/strings" },
+        "unconfirmed": { "$ref": "#/$defs/strings" },
+        "notes": { "type": ["string", "null"] },
+        "sources": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^https://" } }
+      }
+    }
+  }
+}
